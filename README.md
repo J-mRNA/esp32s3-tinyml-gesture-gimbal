@@ -9,9 +9,9 @@ ESP-IDF 5.5.2 + ESP32-S3（Freenove ESP32-S3 WROOM，8 MB PSRAM）+ OV3660 + ILI
 - 复用乐鑫官方组件：`espressif/esp-dl` 3.3.17、`espressif/hand_detect` 0.2.2、`espressif/hand_gesture_recognition` 0.2.2；官方手部检测和官方 MobileNetV2-0.5 手势分类是主链路。
 - `main/gesture/gesture_service.cpp` 把相机 RGB565LE 帧直接送入官方 `HandDetect`，对按检测分数排序的前 3 个手部框分别用官方 `MobileNetV2` 输出 11 类概率，优先选择置信度 ≥ 0.50 的有效手势；手部检测逐帧执行，手势分类默认每 2 帧执行一次（首次检测到手时立即分类）。
 - **自训练 `one` 校验兜底**：官方分类器把用户 `one` 误判成 `no_hand/no_gesture` 时，对同一裁剪框运行自训练的轻量 CNN（79,586 参数，PyTorch 训练，ESP-PPQ `w8a8` 量化为 139,024 B `.espdl`）。验证集正样本召回 100%、合成负样本特异度 82.2%，阈值 0.50；命中时覆盖为 `one`，置信度为校验模型概率。模型文件为 `main/gesture/one_verifier_cnn.espdl`，训练/量化脚本和数据在 `手势数据集/training`。
-- TFT 预览上叠加绿色手部框，底部 `AI GESTURE` 状态栏显示类别和置信度；类别为官方 11 类：`one/two/three/four/five/like/ok/no_gesture/call/dislike/no_hand`。
-- 官方 `gesture.jpg` 本板自测通过：`one`，置信度 1.0000；最终固件稳态手部检测约 125 ms、官方分类约 71 ms、校验模型约 63 ms、无手预览循环约 5.3 fps，内部 RAM 空闲 107,183 B、最大连续块 31,744 B，PSRAM 空闲 3,466,240 B。
-- **实测结果**：用户确认 2/3/4/5 识别较好、`five` 连续 87%～100%，并确认 104 张板载 `one` 帧中 `#001–#096` 可用。对其中 6 张代表性帧在 ESP32 上跑完整官方检测+分类+校验链路，6/6 均由校验模型覆盖为 `one`（概率 0.547～0.928）。尚未由用户再次实时复测 `one`；STM32 侧 UART 接收、PID 和舵机 PWM 尚未修改。
+- TFT 预览上叠加青绿色手部框与中央准星，下方 `GESTURE` 结果卡用大号文字显示类别和置信度，底部遥测卡显示 `HAND SCORE / OFFSET X / OFFSET Y`；类别为官方 11 类：`one/two/three/four/five/like/ok/no_gesture/call/dislike/no_hand`。界面布局见下方“TFT 界面重设计”。
+- 官方 `gesture.jpg` 本板自测通过：`one`，置信度 1.0000；稳态手部检测约 125 ms、官方分类约 71 ms、校验模型约 63 ms。旧版无手预览约 5.3 fps；重设计后无手稳态约 **5.4 fps**，LVGL 渲染+SPI 约 **52 ms**，首次 AI 后内部 RAM 空闲 **101,043 B**、最大连续块 31,744 B、PSRAM 空闲 3,455,700 B。
+- **实测结果**：用户确认 2/3/4/5 识别较好、`five` 连续 87%～100%，并确认 104 张板载 `one` 帧中 `#001–#096` 可用。对其中 6 张代表性帧在 ESP32 上跑完整官方检测+分类+校验链路，6/6 均由校验模型覆盖为 `one`（概率 0.547～0.928）。尚未由用户再次实时复测 `one`。
 
 ## UART 跟踪输出（ESP32 → STM32，2026-12-24）
 
@@ -19,16 +19,29 @@ ESP-IDF 5.5.2 + ESP32-S3（Freenove ESP32-S3 WROOM，8 MB PSRAM）+ OV3660 + ILI
 - 每帧发送 36 字节固定二进制帧：帧头 `A5 5A`、版本/类型、标志、手势 ID/置信度、手部检测分数、序号、**手部框中心 `center_x/center_y`**、**相对画面中心的归一化偏差 `offset_x/offset_y`（‰，右/下为正）**、框宽高、图像 320×240、目标中心 160/120、毫秒时间戳、CRC16-CCITT-FALSE。
 - 有手即使没有有效手势也发位置；无手发 `HAND_VALID=0`；摄像头/推理无帧时约每 500 ms 发心跳。STM32 用偏差做 PD/PID，驱动云台让手部框中心回到 `(160,120)`。
 - 同时实现 STM32→ESP32 的 12 字节 LINK 下行解析（ACK_SEQ、READY/TRACKING_ENABLE/ESTOP、COMMAND、STM32 毫秒计数）。
-- 完整字段、FLAGS、坐标公式、CRC、接线、STM32 接收建议和实例帧见 [docs/gesture_uart_protocol.md](docs/gesture_uart_protocol.md)。本轮只实现 ESP32 侧，STM32 的 UART 接收、PID 和舵机 PWM 尚未修改。
+- 完整字段、FLAGS、坐标公式、CRC、接线、STM32 接收建议和实例帧见 [docs/gesture_uart_protocol.md](docs/gesture_uart_protocol.md)。
+- 实机已烧录并验证：复位后打印首帧 `UART TX tracking ... target=(160,120)`，并持续收到 STM32 的合法下行 ACK（`flags=0x01 cmd=0`）。最终重设计固件复位后 24 s 日志 `tx=132 rx=131 crc_err=0 format_err=0`；随后的独立抓取覆盖设备运行 37～120 s，累计 `tx=608 rx=607 crc_err=0 format_err=0`。当前仓库只包含 ESP32 侧源码，STM32 的 PID/舵机控制代码不在本仓库。
 
 ## 当前功能
 
-- 上电后自动初始化 OV3660，输出 **QVGA（320 × 240）BGR565** 帧到 PSRAM，转换为 RGB565 后实时显示在界面中部 4:3 取景窗口内（居中裁切，九宫格和四角取景标记保持在上层）。
-- 初始化成功且收到第一帧后，状态胶囊显示 `LIVE`，底部状态行显示 `Camera ready`；摄像头初始化失败或取帧失败时切换到 `ERROR` 并显示提示。
-- 实测连续预览约 **5.5 fps**（20 MHz XCLK，采集等待约 126 ms，LVGL 刷新与 SPI 输出约 53 ms）；25 秒连续运行日志无错误或复位，见 [docs/boot_log.txt](docs/boot_log.txt)。
-- 底部图库、快门、设置控件仍是视觉占位，尚未绑定点击事件；没有实现拍照、录像、相册或参数菜单。
-- 离线/错误占位布局预览（由 `camera_ui.c` 在 PC 上离屏渲染，不是实拍）：[docs/camera_ui_preview.png](docs/camera_ui_preview.png)。
-- `LIVE` 状态离屏渲染（注入 320×240 合成测试帧，仅验证画面层与叠加层，不是实拍）：[docs/camera_ui_live_hostrender.png](docs/camera_ui_live_hostrender.png)。
+- 上电后自动初始化 OV3660，输出 **QVGA（320 × 240）BGR565** 帧到 PSRAM，转换为 RGB565 后实时显示在界面上方的 **296×222** 取景窗口内（仍位于 `(12,68)`，居中裁切，尺寸保持重设计前不变）。
+- 初始化成功且收到第一帧后，右上状态胶囊显示 `LIVE`；摄像头初始化失败或取帧失败时切换到 `ERROR` 并显示红色提示，未出帧时为琥珀色 `OFFLINE` 占位。
+- 最新重设计固件在无手场景下稳定运行：**5.4 fps**（20 MHz XCLK，取帧等待约 5 ms，检测约 125 ms，LVGL 刷新与 SPI 输出约 52 ms）。复位启动 24 s 日志与后续 82.7 s 独立日志（设备运行 37～120 s）均无错误、断言或复位；独立日志见 [docs/ui_redesign_live_no_hand.log](docs/ui_redesign_live_no_hand.log)。
+- 界面为纯状态显示，不包含需要点击的拍照/录像/相册/设置控件；下部的概率、偏移数值会随识别结果自动刷新。
+
+### TFT 界面重设计（2026-12-24）
+
+- **头部**：青绿渐变摄像机徽标、`Vision Pilot` / `GESTURE GIMBAL` 标题、右侧随状态变色的 `LIVE / OFFLINE / ERROR` 胶囊和细分隔线。
+- **取景窗**：尺寸和位置不变；去掉旧九宫格和 L 形细条，改成青绿中央准星 + 四个实心三角形角标。四枚角标分别为 **左上 ◤、右上 ◥、左下 ◣、右下 ◢**，直角各贴自己的外侧取景角、斜边朝画面中心，左右和上下均镜像；每个角标用 8-bit alpha 蒙版做边缘抗锯齿，不是把同一张三角形复制四次。
+- **GESTURE 结果卡**（y=300）：大号类别名、右对齐置信度 `%`、底部进度条。有效手势使用白色/青绿；检测到手但没有有效手势（如 `NO GESTURE`）为柔和蓝灰 + 灰色条；无手为 `NO HAND` 和 `--`。
+- **遥测卡**（y=402）：`HAND SCORE`（手部检测分数）、`OFFSET X`、`OFFSET Y`（框中心相对 `160,120` 的像素误差，右/下为正；无手时 `--`）。旧 Gallery/Capture/Settings 视觉占位按钮已全部移除。
+
+离屏设计预览（由同一份 `camera_ui.c` 在 PC LVGL 8.4 上渲染，**不是屏幕实拍**）：
+
+- `LIVE` + 有效手势 `ONE 92%`：[docs/camera_ui_live_hostrender.png](docs/camera_ui_live_hostrender.png)。取景画面用板载采集的 `手势数据集/raw/one/one_000008.jpg` 真帧；`HAND SCORE 73%`、框 `(78,121,121×119)` 来自该帧元数据，分类分数 `92%` 是排版示例注入值，不是本轮识别成绩。
+- `OFFLINE` 占位：[docs/camera_ui_preview.png](docs/camera_ui_preview.png)。
+- `ERROR` 占位：[docs/camera_ui_error_hostrender.png](docs/camera_ui_error_hostrender.png)。
+- 实机烧录日志：[docs/ui_redesign_boot.log](docs/ui_redesign_boot.log)。最终固件 `3,530,496 B`，SHA-256 `60906F4ADC33508F9B92EA5E03D8949073E03438013C5A91893AB8E1712C0611`，已写入并回读校验通过。烧录后的日志窗口内无人手入镜，因此有效手势结果卡的真机动态尚未在本次抓日志中覆盖；有效/无效/长名称等状态由主机 LVGL 渲染验证。
 
 ## 引脚
 
@@ -61,7 +74,7 @@ TFT 为避开摄像头引脚已改成：
 | --- | --- |
 | `main/main.c` | 启动编排、LVGL 任务调度、取帧→AI 推理→叠加显示→归还帧的主循环；打印帧率、分段耗时和内部 RAM/PSRAM 水位 |
 | `main/camera/camera_service.h` / `.c` | OV3660 采集服务：固定引脚、QVGA/RGB565、PSRAM 帧缓冲、RGB565 字节序转换 |
-| `main/ui/camera_ui.h` / `.c` | 纯视图层：布局、状态、取景图层；不访问摄像头或 GPIO |
+| `main/ui/camera_ui.h` / `.c` | 纯视图层：Vision Pilot 头部、296×222 取景窗与抗锯齿三角形角标、GESTURE 结果卡、遥测卡；不访问摄像头或 GPIO |
 | `main/gesture/gesture_service.h` / `.cpp` | ESP-DL 官方手部检测与手势分类的 C++ 封装；输出框、类别、分数和分段耗时 |
 | `main/uart/gesture_uart.h` / `.c` | UART1 上行 36 B 跟踪帧、下行 12 B ACK/状态解析、CRC16 和心跳 |
 | `components/LCD/` | ILI9488 / SPI LCD 驱动（TFT 引脚表） |

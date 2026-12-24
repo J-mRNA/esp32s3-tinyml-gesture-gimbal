@@ -34,8 +34,8 @@
 - ASCII 工作副本：`D:\esp_src\AI_ESP32_build`
 - 构建目录：`D:\esp_build\AI_ESP32_gesture_ascii2`
 - 最终 app：`docs/AI_ESP32_gesture_fw.bin`
-- 当前 app 大小（含 UART 跟踪输出）：**3,528,272 B（3.37 MiB）**，10 MiB factory 分区剩余 **66%**
-- 当前固件 SHA-256：`222B5E2370B734AB1B7772683F60C12AFB2203D596E55EFE4F097265F96016B1`
+- 当前 app 大小（含 UART 跟踪输出与重设计界面）：**3,530,496 B（3.37 MiB）**，10 MiB factory 分区剩余 **66%**
+- 当前固件 SHA-256：`60906F4ADC33508F9B92EA5E03D8949073E03438013C5A91893AB8E1712C0611`
 
 烧录命令（ESP-IDF 5.5.2，COM3）：
 
@@ -140,7 +140,9 @@ ESP32-S3 端 TinyML 手势识别链路已经打通：官方模型可加载、可
 | `docs/gesture_live_test_multidet.log` | 多候选框版本的实时 one/five 日志：five 连续 87%～100%，one 85% 一次 |
 | `docs/gesture_verifier_boot.log` | 加载自训练校验模型的最终固件启动、内存与帧率日志 |
 | `docs/gesture_verifier_embedded_test.log` | 最终固件在 6 张代表性 one 帧上完整推理，6/6 被校验模型恢复为 one |
-| `docs/AI_ESP32_gesture_fw.bin` | 当前构建固件（官方 top11 + one 校验兜底 + UART 跟踪输出，3,528,272 B；待板子重连后烧录验证） |
+| `docs/AI_ESP32_gesture_fw.bin` | 当前已烧录固件（官方 top11 + one 校验兜底 + UART 跟踪输出 + 重设计 TFT 界面，3,530,496 B） |
+| `docs/ui_redesign_boot.log` | 重设计界面最终固件（SHA-256 `60906F…`）复位启动与 24 s 稳态日志：LCD/相机/AI 正常、UART 双向收发、约 5.4 fps |
+| `docs/ui_redesign_live_no_hand.log` | 重设计固件独立 82.7 s（设备运行 37～120 s）无手稳态日志：无复位/错误，UART `tx=608 rx=607 crc_err=0 format_err=0`；接在 24 s 复位日志之后，合计覆盖上电后约 120 s |
 
 ## 10. 板载数据训练与 `one` 校验模型（用户确认数据后补充）
 
@@ -161,4 +163,15 @@ ESP32-S3 端 TinyML 手势识别链路已经打通：官方模型可加载、可
 - 每帧发送（包括无手帧 `HAND_VALID=0`）；约每 500 ms 无帧时发心跳；FLAGS 包含 `HAND_VALID/GESTURE_VALID/VERIFIER_USED/HAND_CENTERED`。
 - 下行 LINK 帧固定 12 B：READY/TRACKING_ENABLE/ESTOP 标志、COMMAND、ACK_SEQ、STM32 毫秒低 16 位、CRC16；ESP32 主循环非阻塞轮询解析并统计 RX/CRC/格式错误。
 - 协议说明：[gesture_uart_protocol.md](gesture_uart_protocol.md)，含接线、字段表、坐标公式、CRC、A~G 实例帧、STM32 HAL/USART2 接收建议和控制方向标定。
-- 本轮构建通过、无新增编译警告，固件已归档。**板子在最后烧录时 COM3/CH343 已从系统断开，UART 版固件尚未完成实机烧录和串口波形验证**；待板子重新连接后需烧录并确认 `UART1 ... TX=GPIO1 RX=GPIO2` 与首帧 `UART TX tracking` 日志。STM32 工程本轮未修改。
+- 后续在板子重新枚举为 COM3 后已完成实机验证：UART 版及其上的重设计界面均编译通过并烧录，esptool 回读 Hash verified；复位日志出现首帧 `UART TX tracking: flags=0x00 center=(0,0) ... target=(160,120)`，并持续收到 STM32 的合法 12 B 下行帧（`UART RX: ack_seq=... flags=0x01 cmd=0`）。最终固件复位后 24 s 日志累计 `tx=132 rx=131 crc_err=0 format_err=0 last_ack=130`；随后独立抓取覆盖设备运行 37～120 s（82.7 s），累计 `tx=608 rx=607 crc_err=0 format_err=0`。STM32 的 `flags=0x01` 只表示 READY，跟踪输出仍按当前命令状态上报；ESP32 侧本轮未修改 STM32 工程或 PID/舵机代码。
+
+## 12. TFT 界面重设计（2026-12-24 下午）
+
+- 目标：保持上方摄像头露出的 **296×222** 取景区域尺寸不变（仍位于 `(12,68)`），重排其余区域，并修掉四个取景角标中方向弄反的问题。
+- 头部：青绿渐变摄像机徽标 + `Vision Pilot / GESTURE GIMBAL` 标题，右侧 `LIVE / OFFLINE / ERROR` 状态胶囊随摄像头状态动态换色并整体居中；下方细分隔线。
+- 取景层：移除旧九宫格和四组 L 形细条，改为中央青绿十字准星 + 四枚实心三角形角标。四枚角标分别采样/抗锯齿生成，**左上 ◤、右上 ◥、左下 ◣、右下 ◢**：直角各贴自己的外侧取景角，斜边朝向画面中心，左右/上下均镜像。8-bit alpha 蒙版由 LVGL 以同一强调色渲染，不复制同一方向图。
+- `GESTURE` 结果卡（y=300，296×90）：大号类别名（短类别 32 px、`NO GESTURE`/`DISLIKE` 等长名称自动 22 px）+ 右上置信度百分比 + 底部 5 px 进度条。有效手势用白色/青绿；检测到手但非有效手势用柔和蓝灰并切换灰色进度条；无手为 `NO HAND`、`--`、进度 0。
+- 底部遥测卡（y=402，296×66）：三列只读数据 `HAND SCORE`、`OFFSET X`、`OFFSET Y`。X/Y 是检测框中心相对 `(160,120)` 的像素误差，右/下为正，与 UART 上报使用同一框中心口径（UART 为 ‰，屏幕为 px）；无手时为 `--`。移除了原来没有功能的 Gallery/Capture/Settings 三个圆形占位控件。
+- 数据/性能：`camera_ui_gesture_result_t` 增加 `hand_score`，`main.c` 传入 `ai_result.hand_score`；UI 对名称/百分比/数值做缓存，仅变化时写 LVGL。最终固件启动后内部 RAM 空闲 `183,963 B`、首次 AI 推理后 `101,043 B`、最大连续块 `31,744 B`、PSRAM 空闲 `3,455,700 B`；比旧 UI 首次 AI 后内部 RAM 少约 2.1 KB（四个 alpha 蒙版共 1,936 B）。无手稳态 **5.4 fps**，LVGL 刷新+SPI **52 ms**（旧 55 ms），未观察到新增错误。
+- PC 离屏验证：用同一份 LVGL 8.4 配置和重设计 `camera_ui.c` 渲染了 offline / error / no-hand / one / three / dislike / no_gesture 七种状态；对四个角标的实际输出像素逐角检查，方向为 ◤◥◣◢ 且上下左右镜像。`docs/camera_ui_live_hostrender.png` 使用板载采集的 `手势数据集/raw/one/one_000008.jpg` 真帧（320×240，原元数据 `hand_score=0.731`、框 78,121,121,119）作背景，分类分数 `92%` 是排版示例注入值，不是本轮实时识别成绩；`camera_ui_preview.png` 和 `camera_ui_error_hostrender.png` 为离线/错误状态离屏图，均非屏幕实拍。
+- 实机结果：最终二进制已烧录 COM3，OV3660 正常出帧 320×240、LCD 初始化保留、AI 服务正常、UART 双向链路持续正常；复位后 24 s 日志与随后 82.7 s 独立日志（设备运行 37～120 s）均无复位/崩溃/错误。**两个抓日志窗口内无人手入镜（`classify 0 frames`），因此新结果卡在真机上的挥手动态尚未复测；其有效手势状态由主机 LVGL 渲染验证。**

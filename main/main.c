@@ -255,7 +255,7 @@ void app_main(void)
 
                 if (ai_ready) {
                     gesture_service_result_t ai_result;
-                    camera_ui_gesture_result_t ui_gesture;
+                    camera_ui_gesture_result_t ui_gesture = {0};
                     const bool classify_now =
                         ((ai_frame_index % APP_GESTURE_CLASSIFY_EVERY) == 0u) ||
                         !last_gesture_valid;
@@ -325,6 +325,8 @@ void app_main(void)
                                                ? (ai_result.classified ? ai_result.score
                                                                        : last_gesture_score)
                                                : 0.0f;
+                        ui_gesture.hand_score =
+                            ai_result.hand_found ? ai_result.hand_score : 0.0f;
                         if (!camera_ui_set_gesture_result(camera_ui, &ui_gesture)) {
                             ESP_LOGW(TAG, "Unable to update gesture UI");
                         }

@@ -113,6 +113,11 @@ esp_err_t gesture_uart_init(void)
         return ESP_ERR_INVALID_STATE;
     }
 
+#if !GESTURE_UART_ENABLE
+    ESP_LOGW(TAG, "UART link disabled by GESTURE_UART_ENABLE=0");
+    return ESP_ERR_NOT_SUPPORTED;
+#endif
+
     const uart_config_t config = {
         .baud_rate = GESTURE_UART_BAUD_RATE,
         .data_bits = UART_DATA_8_BITS,

@@ -24,6 +24,8 @@ extern "C" {
 #endif
 
 #define GESTURE_UART_PORT_NUM       1       /**< ESP32-S3 UART_NUM_1。 */
+/** 板间链路总开关：0 = 静默待机（不发不收，init 返回 ESP_ERR_NOT_SUPPORTED）。 */
+#define GESTURE_UART_ENABLE         1
 #define GESTURE_UART_TX_GPIO        1       /**< ESP32 TX -> STM32 RX。 */
 #define GESTURE_UART_RX_GPIO        2       /**< ESP32 RX <- STM32 TX。 */
 #define GESTURE_UART_BAUD_RATE      115200
