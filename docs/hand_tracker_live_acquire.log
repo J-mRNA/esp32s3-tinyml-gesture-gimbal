@@ -1,0 +1,339 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x1700
+load:0x403c8700,len:0xec0
+load:0x403cb700,len:0x31c0
+entry 0x403c894c
+I (25) boot: ESP-IDF v5.5.2 2nd stage bootloader
+I (25) boot: compile time Dec 23 2026 19:30:51
+I (25) boot: Multicore bootloader
+I (25) boot: chip revision: v0.2
+I (28) boot: efuse block revision: v1.3
+I (31) qio_mode: Enabling default flash chip QIO
+I (36) boot.esp32s3: Boot SPI Speed : 80MHz
+I (40) boot.esp32s3: SPI Mode       : QIO
+I (43) boot.esp32s3: SPI Flash Size : 16MB
+I (47) boot: Enabling RNG early entropy source...
+I (52) boot: Partition Table:
+I (54) boot: ## Label            Usage          Type ST Offset   Length
+I (61) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (67) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (74) boot:  2 factory          factory app      00 00 00010000 00a00000
+I (80) boot: End of partition table
+I (84) esp_image: segment 0: paddr=00010020 vaddr=3c1b0020 size=198d78h (1674616) map
+I (339) esp_image: segment 1: paddr=001a8da0 vaddr=3fc9c600 size=05a28h ( 23080) load
+I (344) esp_image: segment 2: paddr=001ae7d0 vaddr=40378000 size=01848h (  6216) load
+I (345) esp_image: segment 3: paddr=001b0020 vaddr=42000020 size=1abf44h (1752900) map
+I (611) esp_image: segment 4: paddr=0035bf6c vaddr=40379848 size=12d40h ( 77120) load
+I (626) esp_image: segment 5: paddr=0036ecb4 vaddr=50000000 size=00020h (    32) load
+I (635) boot: Loaded app from partition at offset 0x10000
+I (635) boot: Disabling RNG early entropy source...
+I (645) octal_psram: vendor id    : 0x0d (AP)
+I (645) octal_psram: dev id       : 0x02 (generation 3)
+I (645) octal_psram: density      : 0x03 (64 Mbit)
+I (647) octal_psram: good-die     : 0x01 (Pass)
+I (652) octal_psram: Latency      : 0x01 (Fixed)
+I (656) octal_psram: VCC          : 0x01 (3V)
+I (660) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (665) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (670) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (674) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (680) octal_psram: DriveStrength: 0x00 (1/1)
+I (684) MSPI Timing: Enter psram timing tuning
+I (689) esp_psram: Found 8MB PSRAM device
+I (692) esp_psram: Speed: 80MHz
+I (792) mmu_psram: Read only data copied and mapped to SPIRAM
+I (910) mmu_psram: Instructions copied and mapped to SPIRAM
+I (910) cpu_start: Multicore app
+I (1077) esp_psram: SPI SRAM memory test OK
+I (1085) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1086) cpu_start: Pro cpu start user code
+I (1086) cpu_start: cpu freq: 240000000 Hz
+I (1088) app_init: Application information:
+I (1092) app_init: Project name:     LVGL
+I (1095) app_init: App version:      1
+I (1099) app_init: Compile time:     Dec 23 2026 19:30:33
+I (1104) app_init: ELF file SHA256:  a9040f3c9...
+I (1109) app_init: ESP-IDF:          v5.5.2
+I (1112) efuse_init: Min chip rev:     v0.0
+I (1116) efuse_init: Max chip rev:     v0.99
+I (1120) efuse_init: Chip rev:         v0.2
+I (1124) heap_init: Initializing. RAM available for dynamic allocation:
+I (1131) heap_init: At 3FCB6980 len 00032D90 (203 KiB): RAM
+I (1136) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1141) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (1147) esp_psram: Adding pool of 4800K of PSRAM memory to heap allocator
+I (1153) esp_psram: Adding pool of 28K of PSRAM memory gap generated due to end address alignment of drom to the heap allocator
+I (1165) spi_flash: detected chip: boya
+I (1168) spi_flash: flash io: qio
+I (1171) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1177) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1184) main_task: Started on CPU0
+I (1194) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1194) main_task: Calling app_main()
+I (1194) ili9488: Configuring for RGB color order
+I (1204) ili9488: new ili9488 panel @0x3fceadbc
+I (1204) ili9488: Setting GPIO:19 to 0
+I (1224) ili9488: Setting GPIO:19 to 1
+I (1234) ili9488: Initializing ILI9488
+I (1434) ili9488: Initialization complete
+I (1534) lcd_driver: LCD initialization complete
+I (1564) gesture_uart: UART1 115200 8N1 TX=GPIO1 RX=GPIO2
+I (1564) app: After display init / before camera: internal free=183923 B, largest=126976 B; PSRAM free=4937016 B
+I (1574) s3 ll_cam: DMA Channel=1
+I (1574) cam_hal: cam init ok
+I (1574) sccb-ng: pin_sda 4 pin_scl 5
+I (1584) sccb-ng: sccb_i2c_port=1
+I (1594) ov3640: Mismatch PID=0x3660
+I (1594) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (1594) camera: Detected OV3660 camera
+I (1594) camera: Detected camera at address=0x3c
+I (1904) cam_hal: PSRAM DMA mode disabled
+I (1904) s3 ll_cam: node_size: 3840, nodes_per_line: 1, lines_per_node: 6
+I (1904) s3 ll_cam: dma_half_buffer_min:  3840, dma_half_buffer: 15360, lines_per_half_buffer: 24, dma_buffer_size: 30720
+I (1904) cam_hal: buffer_size: 30720, half_buffer_size: 15360, node_buffer_size: 3840, node_cnt: 8, total_cnt: 10
+I (1914) cam_hal: Allocating 153600 Byte frame buffer in PSRAM
+I (1924) cam_hal: Allocating 153600 Byte frame buffer in PSRAM
+I (1934) cam_hal: cam config ok
+I (1944) ov3660: Calculated VCO: 160000000 Hz, PLLCLK: 80000000 Hz, SYSCLK: 20000000 Hz, PCLK: 10000000 Hz
+I (1964) camera_service: Camera PID=0x3660, QVGA RGB565, XCLK=20000000 Hz, PSRAM frame buffer
+I (1974) app: After camera init / before gesture_service: internal free=147751 B, largest=94208 B; PSRAM free=4628548 B
+W (1974) FbsLoader: CONFIG_SPIRAM_RODATA or CONFIG_SPIRAM_XIP_FROM_PSRAM option is on, fbs model is copied to PSRAM.
+W (2054) dl::Model: minimize() will delete unused inference variables, breaking model testing/debugging.
+W (2064) FbsLoader: There is only one model in the flatbuffers, ignore the input model name!
+W (2064) FbsLoader: CONFIG_SPIRAM_RODATA or CONFIG_SPIRAM_XIP_FROM_PSRAM option is on, fbs model is copied to PSRAM.
+W (2074) FbsLoader: The address of fbs model in flash is not aligned with 16 bytes.
+I (2104) gesture_service: ESP-DL gesture service created; tracker raw_thr=0.15 acquire=0.22 fast=0.45 keep=0.15 coast=2 frames
+I (2104) app: After gesture_service init: internal free=123275 B, largest=43008 B; PSRAM free=3871572 B
+I (2324) app: First camera frame received: 320x240 RGB565
+W (2324) FbsLoader: CONFIG_SPIRAM_RODATA or CONFIG_SPIRAM_XIP_FROM_PSRAM option is on, fbs model is copied to PSRAM.
+W (2494) dl::Model: minimize() will delete unused inference variables, breaking model testing/debugging.
+I (2624) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (2624) app: UART TX tracking: flags=0x00 center=(0,0) offset=(0,0)permille target=(160,120) gesture_id=0xFF conf=0 hand=0
+I (2634) app: First AI inference: hand=0, detect=301 ms, classify=0 ms, total=302 ms
+I (2644) app: After first AI inference: internal free=100815 B, largest=31744 B; PSRAM free=3455148 B
+I (2764) app: UART RX: ack_seq=0 flags=0x01 cmd=0 stm32_ms=9124 rx_frames=1
+I (2894) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (2944) app: UART RX: ack_seq=1 flags=0x01 cmd=0 stm32_ms=9412 rx_frames=2
+I (3074) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (3124) app: UART RX: ack_seq=2 flags=0x01 cmd=0 stm32_ms=9577 rx_frames=3
+I (3254) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (3314) app: UART RX: ack_seq=3 flags=0x01 cmd=0 stm32_ms=9770 rx_frames=4
+I (3444) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (3494) app: UART RX: ack_seq=4 flags=0x01 cmd=0 stm32_ms=9944 rx_frames=5
+I (3624) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (3674) app: UART RX: ack_seq=5 flags=0x01 cmd=0 stm32_ms=10127 rx_frames=6
+I (3804) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (3864) app: UART RX: ack_seq=6 flags=0x01 cmd=0 stm32_ms=10311 rx_frames=7
+I (3994) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (4044) app: UART RX: ack_seq=7 flags=0x01 cmd=0 stm32_ms=10495 rx_frames=8
+I (4174) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (4234) app: UART RX: ack_seq=8 flags=0x01 cmd=0 stm32_ms=10679 rx_frames=9
+I (4364) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (4414) app: UART RX: ack_seq=9 flags=0x01 cmd=0 stm32_ms=10863 rx_frames=10
+I (4544) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (4594) app: UART RX: ack_seq=10 flags=0x01 cmd=0 stm32_ms=11047 rx_frames=11
+I (4734) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (4784) app: UART RX: ack_seq=11 flags=0x01 cmd=0 stm32_ms=11232 rx_frames=12
+I (4914) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (4964) app: UART RX: ack_seq=12 flags=0x01 cmd=0 stm32_ms=11417 rx_frames=13
+I (5104) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (5154) app: UART RX: ack_seq=13 flags=0x01 cmd=0 stm32_ms=11602 rx_frames=14
+I (5284) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (5334) app: UART RX: ack_seq=14 flags=0x01 cmd=0 stm32_ms=11787 rx_frames=15
+I (5474) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (5524) app: UART RX: ack_seq=15 flags=0x01 cmd=0 stm32_ms=11972 rx_frames=16
+I (5654) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (5704) app: UART RX: ack_seq=16 flags=0x01 cmd=0 stm32_ms=12157 rx_frames=17
+I (5844) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (5894) app: UART RX: ack_seq=17 flags=0x01 cmd=0 stm32_ms=12342 rx_frames=18
+I (6024) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (6074) app: UART RX: ack_seq=18 flags=0x01 cmd=0 stm32_ms=12527 rx_frames=19
+I (6204) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (6264) app: Gesture loop: 20 frames in 5063 ms (3.9 fps, wait 15 ms, detect 134 ms, classify 0 ms/0 frames, AI total 134 ms, render 55 ms)
+I (6264) app: UART link: tx=20 tx_err=0 rx=19 crc_err=0 format_err=0 last_ack=18
+I (6274) app: Tracker: measured=0 coast=0 acquired=0 reacquired=0 lost=0
+I (6274) app: UART RX: ack_seq=19 flags=0x01 cmd=0 stm32_ms=12711 rx_frames=20
+I (6414) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (6464) app: UART RX: ack_seq=20 flags=0x01 cmd=0 stm32_ms=12916 rx_frames=21
+I (6594) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (6654) app: UART RX: ack_seq=21 flags=0x01 cmd=0 stm32_ms=13100 rx_frames=22
+I (6784) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (6834) app: UART RX: ack_seq=22 flags=0x01 cmd=0 stm32_ms=13283 rx_frames=23
+I (6964) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (7014) app: UART RX: ack_seq=23 flags=0x01 cmd=0 stm32_ms=13467 rx_frames=24
+I (7154) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (7204) app: UART RX: ack_seq=24 flags=0x01 cmd=0 stm32_ms=13652 rx_frames=25
+I (7334) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (7384) app: UART RX: ack_seq=25 flags=0x01 cmd=0 stm32_ms=13837 rx_frames=26
+I (7524) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (7574) app: UART RX: ack_seq=26 flags=0x01 cmd=0 stm32_ms=14021 rx_frames=27
+I (7704) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (7754) app: UART RX: ack_seq=27 flags=0x01 cmd=0 stm32_ms=14206 rx_frames=28
+I (7884) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (7944) app: UART RX: ack_seq=28 flags=0x01 cmd=0 stm32_ms=14412 rx_frames=29
+I (8074) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (8124) app: UART RX: ack_seq=29 flags=0x01 cmd=0 stm32_ms=14575 rx_frames=30
+I (8254) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (8314) app: UART RX: ack_seq=30 flags=0x01 cmd=0 stm32_ms=14770 rx_frames=31
+I (8444) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (8494) app: UART RX: ack_seq=31 flags=0x01 cmd=0 stm32_ms=14946 rx_frames=32
+I (8624) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (8684) app: UART RX: ack_seq=32 flags=0x01 cmd=0 stm32_ms=15131 rx_frames=33
+I (8814) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (8864) app: UART RX: ack_seq=33 flags=0x01 cmd=0 stm32_ms=15315 rx_frames=34
+I (8994) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (9054) app: UART RX: ack_seq=34 flags=0x01 cmd=0 stm32_ms=15500 rx_frames=35
+I (9184) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (9234) app: UART RX: ack_seq=35 flags=0x01 cmd=0 stm32_ms=15685 rx_frames=36
+I (9364) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (9424) app: UART RX: ack_seq=36 flags=0x01 cmd=0 stm32_ms=15869 rx_frames=37
+I (9554) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (9604) app: UART RX: ack_seq=37 flags=0x01 cmd=0 stm32_ms=16054 rx_frames=38
+I (9734) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (9794) app: UART RX: ack_seq=38 flags=0x01 cmd=0 stm32_ms=16238 rx_frames=39
+I (9914) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (9974) app: UART RX: ack_seq=39 flags=0x01 cmd=0 stm32_ms=16421 rx_frames=40
+I (10104) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (10154) app: UART RX: ack_seq=40 flags=0x01 cmd=0 stm32_ms=16605 rx_frames=41
+I (10284) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (10334) app: UART RX: ack_seq=41 flags=0x01 cmd=0 stm32_ms=16788 rx_frames=42
+I (10464) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (10524) app: UART RX: ack_seq=42 flags=0x01 cmd=0 stm32_ms=16971 rx_frames=43
+I (10654) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (10704) app: UART RX: ack_seq=43 flags=0x01 cmd=0 stm32_ms=17155 rx_frames=44
+I (10834) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (10894) app: UART RX: ack_seq=44 flags=0x01 cmd=0 stm32_ms=17338 rx_frames=45
+I (11024) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (11074) app: UART RX: ack_seq=45 flags=0x01 cmd=0 stm32_ms=17522 rx_frames=46
+I (11204) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (11254) app: UART RX: ack_seq=46 flags=0x01 cmd=0 stm32_ms=17706 rx_frames=47
+I (11384) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (11444) app: Gesture loop: 28 frames in 5165 ms (5.4 fps, wait 5 ms, detect 125 ms, classify 0 ms/0 frames, AI total 125 ms, render 52 ms)
+I (11444) app: UART link: tx=48 tx_err=0 rx=47 crc_err=0 format_err=0 last_ack=46
+I (11454) app: Tracker: measured=0 coast=0 acquired=0 reacquired=0 lost=0
+I (11454) app: UART RX: ack_seq=47 flags=0x01 cmd=0 stm32_ms=17891 rx_frames=48
+I (11594) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (11644) app: UART RX: ack_seq=48 flags=0x01 cmd=0 stm32_ms=18097 rx_frames=49
+I (11784) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (11834) app: UART RX: ack_seq=49 flags=0x01 cmd=0 stm32_ms=18283 rx_frames=50
+I (11964) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (12014) app: UART RX: ack_seq=50 flags=0x01 cmd=0 stm32_ms=18468 rx_frames=51
+I (12154) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (12204) app: UART RX: ack_seq=51 flags=0x01 cmd=0 stm32_ms=18652 rx_frames=52
+I (12334) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (12384) app: UART RX: ack_seq=52 flags=0x01 cmd=0 stm32_ms=18837 rx_frames=53
+I (12524) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (12574) app: UART RX: ack_seq=53 flags=0x01 cmd=0 stm32_ms=19022 rx_frames=54
+I (12704) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (12754) app: UART RX: ack_seq=54 flags=0x01 cmd=0 stm32_ms=19206 rx_frames=55
+I (12884) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (12944) app: UART RX: ack_seq=55 flags=0x01 cmd=0 stm32_ms=19390 rx_frames=56
+I (13074) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (13124) app: UART RX: ack_seq=56 flags=0x01 cmd=0 stm32_ms=19573 rx_frames=57
+I (13254) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (13304) app: UART RX: ack_seq=57 flags=0x01 cmd=0 stm32_ms=19770 rx_frames=58
+I (13434) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (13494) app: UART RX: ack_seq=58 flags=0x01 cmd=0 stm32_ms=19940 rx_frames=59
+I (13624) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (13674) app: UART RX: ack_seq=59 flags=0x01 cmd=0 stm32_ms=20123 rx_frames=60
+I (13804) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (13854) app: UART RX: ack_seq=60 flags=0x01 cmd=0 stm32_ms=20307 rx_frames=61
+I (13984) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (14044) app: UART RX: ack_seq=61 flags=0x01 cmd=0 stm32_ms=20491 rx_frames=62
+I (14174) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (14224) app: UART RX: ack_seq=62 flags=0x01 cmd=0 stm32_ms=20675 rx_frames=63
+I (14354) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (14414) app: UART RX: ack_seq=63 flags=0x01 cmd=0 stm32_ms=20860 rx_frames=64
+I (14544) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (14594) app: UART RX: ack_seq=64 flags=0x01 cmd=0 stm32_ms=21045 rx_frames=65
+I (14724) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (14784) app: UART RX: ack_seq=65 flags=0x01 cmd=0 stm32_ms=21229 rx_frames=66
+I (14914) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (14964) app: UART RX: ack_seq=66 flags=0x01 cmd=0 stm32_ms=21414 rx_frames=67
+I (15094) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (15154) app: UART RX: ack_seq=67 flags=0x01 cmd=0 stm32_ms=21599 rx_frames=68
+I (15284) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (15334) app: UART RX: ack_seq=68 flags=0x01 cmd=0 stm32_ms=21784 rx_frames=69
+I (15464) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (15524) app: UART RX: ack_seq=69 flags=0x01 cmd=0 stm32_ms=21969 rx_frames=70
+I (15654) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (15704) app: UART RX: ack_seq=70 flags=0x01 cmd=0 stm32_ms=22154 rx_frames=71
+I (15834) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (15894) app: UART RX: ack_seq=71 flags=0x01 cmd=0 stm32_ms=22339 rx_frames=72
+I (16024) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (16074) app: UART RX: ack_seq=72 flags=0x01 cmd=0 stm32_ms=22524 rx_frames=73
+I (16204) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (16264) app: UART RX: ack_seq=73 flags=0x01 cmd=0 stm32_ms=22708 rx_frames=74
+I (16394) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (16444) app: UART RX: ack_seq=74 flags=0x01 cmd=0 stm32_ms=22913 rx_frames=75
+I (16574) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (16624) app: Gesture loop: 28 frames in 5171 ms (5.4 fps, wait 5 ms, detect 125 ms, classify 0 ms/0 frames, AI total 126 ms, render 52 ms)
+I (16634) app: UART link: tx=76 tx_err=0 rx=75 crc_err=0 format_err=0 last_ack=74
+I (16634) app: Tracker: measured=0 coast=0 acquired=0 reacquired=0 lost=0
+I (16644) app: UART RX: ack_seq=75 flags=0x01 cmd=0 stm32_ms=23077 rx_frames=76
+I (16784) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (16834) app: UART RX: ack_seq=76 flags=0x01 cmd=0 stm32_ms=23283 rx_frames=77
+I (16964) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (17014) app: UART RX: ack_seq=77 flags=0x01 cmd=0 stm32_ms=23467 rx_frames=78
+I (17154) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (17204) app: UART RX: ack_seq=78 flags=0x01 cmd=0 stm32_ms=23651 rx_frames=79
+I (17334) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (17384) app: UART RX: ack_seq=79 flags=0x01 cmd=0 stm32_ms=23836 rx_frames=80
+I (17514) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (17574) app: UART RX: ack_seq=80 flags=0x01 cmd=0 stm32_ms=24020 rx_frames=81
+I (17704) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (17754) app: UART RX: ack_seq=81 flags=0x01 cmd=0 stm32_ms=24206 rx_frames=82
+I (17884) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (17944) app: UART RX: ack_seq=82 flags=0x01 cmd=0 stm32_ms=24390 rx_frames=83
+I (18074) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (18124) app: UART RX: ack_seq=83 flags=0x01 cmd=0 stm32_ms=24576 rx_frames=84
+I (18254) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (18314) app: UART RX: ack_seq=84 flags=0x01 cmd=0 stm32_ms=24770 rx_frames=85
+I (18444) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (18494) app: UART RX: ack_seq=85 flags=0x01 cmd=0 stm32_ms=24946 rx_frames=86
+I (18624) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (18684) app: UART RX: ack_seq=86 flags=0x01 cmd=0 stm32_ms=25130 rx_frames=87
+I (18814) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (18864) app: UART RX: ack_seq=87 flags=0x01 cmd=0 stm32_ms=25315 rx_frames=88
+I (18994) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (19054) app: UART RX: ack_seq=88 flags=0x01 cmd=0 stm32_ms=25500 rx_frames=89
+I (19184) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (19234) app: UART RX: ack_seq=89 flags=0x01 cmd=0 stm32_ms=25684 rx_frames=90
+I (19364) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (19424) app: UART RX: ack_seq=90 flags=0x01 cmd=0 stm32_ms=25869 rx_frames=91
+I (19554) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (19604) app: UART RX: ack_seq=91 flags=0x01 cmd=0 stm32_ms=26053 rx_frames=92
+I (19734) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (19784) app: UART RX: ack_seq=92 flags=0x01 cmd=0 stm32_ms=26236 rx_frames=93
+I (19914) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (19974) app: UART RX: ack_seq=93 flags=0x01 cmd=0 stm32_ms=26420 rx_frames=94
+I (20104) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (20154) app: UART RX: ack_seq=94 flags=0x01 cmd=0 stm32_ms=26602 rx_frames=95
+I (20284) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (20334) app: UART RX: ack_seq=95 flags=0x01 cmd=0 stm32_ms=26786 rx_frames=96
+I (20464) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (20524) app: UART RX: ack_seq=96 flags=0x01 cmd=0 stm32_ms=26969 rx_frames=97
+I (20654) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (20704) app: UART RX: ack_seq=97 flags=0x01 cmd=0 stm32_ms=27153 rx_frames=98
+I (20834) gesture_service: TRACK raw=1 [0.18@(2,154 67x84)] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (20884) app: UART RX: ack_seq=98 flags=0x01 cmd=0 stm32_ms=27338 rx_frames=99
+I (21024) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (21074) app: UART RX: ack_seq=99 flags=0x01 cmd=0 stm32_ms=27522 rx_frames=100
+I (21204) gesture_service: TRACK raw=1 [0.38@(0,152 86x87)] -> ACQ found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (21254) app: UART RX: ack_seq=100 flags=0x01 cmd=0 stm32_ms=27707 rx_frames=101
+I (21394) gesture_service: TRACK raw=1 [0.50@(1,154 91x85)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(1,154 91x85) score=0.50 events=A
+I (21464) gesture_service: Top3: no_gesture 0.823 | no_hand 0.126 | ok 0.028
+I (21524) app: Gesture: no_gesture (82%), box=(1,154 91x85), hand=0.50, dets=1, detect=126 ms, classify=71 ms, verifier=0.39 (61 ms)
+I (21524) app: Hand detected: box=(1,154 91x85), score=0.50, dets=1
+I (21614) app: UART RX: ack_seq=101 flags=0x01 cmd=0 stm32_ms=28034 rx_frames=102
+I (21744) gesture_service: TRACK raw=0 [] -> COAST found=1 measured=0 coast=1 miss=1 box=(1,154 91x85) score=0.50 events=C
+I (21744) app: Hand coasting: hold box=(1,154 91x85), score=0.50, miss=1 (latest raw dets=0)
+I (21804) app: Gesture loop: 27 frames in 5161 ms (5.2 fps, wait 5 ms, detect 125 ms, classify 71 ms/1 frames, AI total 130 ms, render 53 ms)
+I (21804) app: UART link: tx=103 tx_err=0 rx=102 crc_err=0 format_err=0 last_ack=101
+I (21814) app: Tracker: measured=1 coast=1 acquired=1 reacquired=0 lost=0
+I (21824) app: UART RX: ack_seq=102 flags=0x01 cmd=0 stm32_ms=28270 rx_frames=103
+I (21964) gesture_service: TRACK raw=1 [0.15@(225,70 17x16)] -> COAST found=1 measured=0 coast=1 miss=2 box=(1,154 91x85) score=0.50 events=

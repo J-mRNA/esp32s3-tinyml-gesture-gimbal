@@ -1,0 +1,602 @@
+I (29964) app: Gesture: no_gesture (78%), box=(150,77 65x74), hand=0.50, dets=1, detect=125 ms, classify=69 ms, verifier=0.02 (61 ms)
+I (30044) app: UART RX: ack_seq=134 flags=0x01 cmd=0 stm32_ms=36468 rx_frames=135
+I (30174) gesture_service: TRACK raw=1 [0.50@(144,77 68x76)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(144,77 68x76) score=0.50 events=
+I (30234) app: UART RX: ack_seq=135 flags=0x01 cmd=0 stm32_ms=36676 rx_frames=136
+I (30364) gesture_service: TRACK raw=1 [0.62@(144,74 71x79)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(144,74 71x79) score=0.62 events=
+I (30434) gesture_service: Top3: no_gesture 0.992 | dislike 0.002 | ok 0.001
+I (30504) app: Gesture: no_gesture (99%), box=(144,74 71x79), hand=0.62, dets=1, detect=125 ms, classify=70 ms, verifier=0.03 (61 ms)
+I (30574) app: UART RX: ack_seq=136 flags=0x01 cmd=0 stm32_ms=37003 rx_frames=137
+I (30704) gesture_service: TRACK raw=0 [] -> COAST found=1 measured=0 coast=1 miss=1 box=(144,74 71x79) score=0.62 events=C
+I (30704) app: Hand coasting: hold box=(144,74 71x79), score=0.62, miss=1 (latest raw dets=0)
+I (30764) app: UART RX: ack_seq=137 flags=0x01 cmd=0 stm32_ms=37217 rx_frames=138
+I (30894) gesture_service: TRACK raw=1 [0.50@(151,64 70x82)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(151,64 70x82) score=0.50 events=R
+I (30974) gesture_service: Top3: no_gesture 0.997 | dislike 0.000 | two 0.000
+I (31034) app: Gesture: no_gesture (100%), box=(151,64 70x82), hand=0.50, dets=1, detect=124 ms, classify=70 ms, verifier=0.02 (61 ms)
+I (31034) app: Hand reacquired: box=(151,64 70x82), score=0.50, after 1 coast frames
+I (31114) app: UART RX: ack_seq=138 flags=0x01 cmd=0 stm32_ms=37542 rx_frames=139
+I (31244) gesture_service: TRACK raw=1 [0.38@(147,57 66x82)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(147,57 66x82) score=0.38 events=
+I (31314) app: UART RX: ack_seq=139 flags=0x01 cmd=0 stm32_ms=37770 rx_frames=140
+I (31444) gesture_service: TRACK raw=1 [0.27@(128,55 81x74)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(128,55 81x74) score=0.27 events=
+I (31514) gesture_service: Top3: no_gesture 0.997 | no_hand 0.001 | five 0.000
+I (31574) app: Gesture: no_gesture (100%), box=(128,55 81x74), hand=0.27, dets=1, detect=124 ms, classify=70 ms, verifier=0.01 (61 ms)
+I (31644) app: UART RX: ack_seq=140 flags=0x01 cmd=0 stm32_ms=38079 rx_frames=141
+I (31774) gesture_service: TRACK raw=1 [0.62@(138,41 71x80)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(138,41 71x80) score=0.62 events=
+I (31844) app: UART RX: ack_seq=141 flags=0x01 cmd=0 stm32_ms=38277 rx_frames=142
+I (31974) gesture_service: TRACK raw=1 [0.50@(138,37 74x81)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(138,37 74x81) score=0.50 events=
+I (32044) gesture_service: Top3: no_gesture 0.996 | ok 0.001 | dislike 0.000
+I (32104) app: Gesture: no_gesture (100%), box=(138,37 74x81), hand=0.50, dets=1, detect=125 ms, classify=68 ms, verifier=0.01 (61 ms)
+I (32164) app: Gesture loop: 20 frames in 5272 ms (3.7 fps, wait 5 ms, detect 125 ms, classify 77 ms/9 frames, AI total 189 ms, render 65 ms)
+I (32174) app: UART link: tx=143 tx_err=0 rx=142 crc_err=0 format_err=0 last_ack=141
+I (32174) app: Tracker: measured=18 coast=2 acquired=0 reacquired=2 lost=0
+I (32184) app: UART RX: ack_seq=142 flags=0x01 cmd=0 stm32_ms=38605 rx_frames=143
+I (32324) gesture_service: TRACK raw=1 [0.73@(125,38 84x84)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(125,38 84x84) score=0.73 events=
+I (32384) app: UART RX: ack_seq=143 flags=0x01 cmd=0 stm32_ms=38826 rx_frames=144
+I (32514) gesture_service: TRACK raw=1 [0.62@(131,34 62x77)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(131,34 62x77) score=0.62 events=
+I (32594) gesture_service: Top3: no_gesture 0.988 | dislike 0.006 | ok 0.001
+I (32654) app: Gesture: no_gesture (99%), box=(131,34 62x77), hand=0.62, dets=1, detect=124 ms, classify=70 ms, verifier=0.01 (61 ms)
+I (32724) app: UART RX: ack_seq=144 flags=0x01 cmd=0 stm32_ms=39154 rx_frames=145
+I (32854) gesture_service: TRACK raw=1 [0.50@(120,32 81x74)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(120,32 81x74) score=0.50 events=
+I (32924) app: UART RX: ack_seq=145 flags=0x01 cmd=0 stm32_ms=39362 rx_frames=146
+I (33054) gesture_service: TRACK raw=1 [0.73@(118,25 64x77)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(118,25 64x77) score=0.73 events=
+I (33124) gesture_service: Top3: no_gesture 0.994 | dislike 0.002 | one 0.001
+I (33184) app: Gesture: no_gesture (99%), box=(118,25 64x77), hand=0.73, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (61 ms)
+I (33254) app: UART RX: ack_seq=146 flags=0x01 cmd=0 stm32_ms=39691 rx_frames=147
+I (33384) gesture_service: TRACK raw=1 [0.62@(112,25 64x76)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(112,25 64x76) score=0.62 events=
+I (33454) app: UART RX: ack_seq=147 flags=0x01 cmd=0 stm32_ms=39890 rx_frames=148
+I (33584) gesture_service: TRACK raw=1 [0.82@(102,21 63x77)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(102,21 63x77) score=0.82 events=
+I (33654) gesture_service: Top3: no_gesture 0.998 | dislike 0.000 | ok 0.000
+I (33714) app: Gesture: no_gesture (100%), box=(102,21 63x77), hand=0.82, dets=1, detect=126 ms, classify=68 ms, verifier=0.01 (61 ms)
+I (33784) app: UART RX: ack_seq=148 flags=0x01 cmd=0 stm32_ms=40216 rx_frames=149
+I (33924) gesture_service: TRACK raw=1 [0.73@(97,22 62x77)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(97,22 62x77) score=0.73 events=
+I (33984) app: UART RX: ack_seq=149 flags=0x01 cmd=0 stm32_ms=40424 rx_frames=150
+I (34114) gesture_service: TRACK raw=1 [0.73@(87,22 62x77)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(87,22 62x77) score=0.73 events=
+I (34184) gesture_service: Top3: no_gesture 0.995 | ok 0.001 | dislike 0.001
+I (34254) app: Gesture: no_gesture (100%), box=(87,22 62x77), hand=0.73, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (61 ms)
+I (34304) app: UART RX: ack_seq=150 flags=0x01 cmd=0 stm32_ms=40770 rx_frames=151
+I (34444) gesture_service: TRACK raw=1 [0.62@(87,18 58x75)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(87,18 58x75) score=0.62 events=
+I (34504) app: UART RX: ack_seq=151 flags=0x01 cmd=0 stm32_ms=40942 rx_frames=152
+I (34634) gesture_service: TRACK raw=1 [0.82@(81,18 58x71)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(81,18 58x71) score=0.82 events=
+I (34704) gesture_service: Top3: no_gesture 0.998 | five 0.000 | dislike 0.000
+I (34764) app: Gesture: no_gesture (100%), box=(81,18 58x71), hand=0.82, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (61 ms)
+I (34834) app: UART RX: ack_seq=152 flags=0x01 cmd=0 stm32_ms=41270 rx_frames=153
+I (34964) gesture_service: TRACK raw=1 [0.82@(78,17 58x72)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(78,17 58x72) score=0.82 events=
+I (35024) app: UART RX: ack_seq=153 flags=0x01 cmd=0 stm32_ms=41468 rx_frames=154
+I (35154) gesture_service: TRACK raw=1 [0.73@(74,18 55x73)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(74,18 55x73) score=0.73 events=
+I (35224) gesture_service: Top3: no_gesture 0.996 | ok 0.001 | five 0.001
+I (35284) app: Gesture: no_gesture (100%), box=(74,18 55x73), hand=0.73, dets=1, detect=125 ms, classify=69 ms, verifier=0.00 (61 ms)
+I (35354) app: UART RX: ack_seq=154 flags=0x01 cmd=0 stm32_ms=41789 rx_frames=155
+I (35484) gesture_service: TRACK raw=1 [0.82@(65,17 64x74)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(65,17 64x74) score=0.82 events=
+I (35544) app: UART RX: ack_seq=155 flags=0x01 cmd=0 stm32_ms=41987 rx_frames=156
+I (35674) gesture_service: TRACK raw=1 [0.82@(64,20 59x72)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(64,20 59x72) score=0.82 events=
+I (35754) gesture_service: Top3: no_gesture 0.998 | like 0.000 | ok 0.000
+I (35814) app: Gesture: no_gesture (100%), box=(64,20 59x72), hand=0.82, dets=1, detect=124 ms, classify=69 ms, verifier=0.01 (61 ms)
+I (35874) app: UART RX: ack_seq=156 flags=0x01 cmd=0 stm32_ms=42313 rx_frames=157
+I (36004) gesture_service: TRACK raw=1 [0.73@(58,20 61x73)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(58,20 61x73) score=0.73 events=
+I (36074) app: UART RX: ack_seq=157 flags=0x01 cmd=0 stm32_ms=42509 rx_frames=158
+I (36204) gesture_service: TRACK raw=1 [0.62@(54,27 61x72)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(54,27 61x72) score=0.62 events=
+I (36274) gesture_service: Top3: no_gesture 0.996 | like 0.001 | five 0.001
+I (36334) app: Gesture: no_gesture (100%), box=(54,27 61x72), hand=0.62, dets=1, detect=125 ms, classify=68 ms, verifier=0.01 (61 ms)
+I (36394) app: UART RX: ack_seq=158 flags=0x01 cmd=0 stm32_ms=42835 rx_frames=159
+I (36534) gesture_service: TRACK raw=1 [0.73@(54,27 57x72)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(54,27 57x72) score=0.73 events=
+I (36594) app: UART RX: ack_seq=159 flags=0x01 cmd=0 stm32_ms=43033 rx_frames=160
+I (36724) gesture_service: TRACK raw=1 [0.62@(52,32 60x70)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(52,32 60x70) score=0.62 events=
+I (36794) gesture_service: Top3: no_gesture 0.998 | five 0.001 | two 0.000
+I (36854) app: Gesture: no_gesture (100%), box=(52,32 60x70), hand=0.62, dets=1, detect=126 ms, classify=68 ms, verifier=0.01 (61 ms)
+I (36914) app: UART RX: ack_seq=160 flags=0x01 cmd=0 stm32_ms=43358 rx_frames=161
+I (37054) gesture_service: TRACK raw=1 [0.82@(54,31 69x74)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(54,31 69x74) score=0.82 events=
+I (37114) app: UART RX: ack_seq=161 flags=0x01 cmd=0 stm32_ms=43554 rx_frames=162
+I (37244) gesture_service: TRACK raw=1 [0.50@(34,37 118x84)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(34,37 118x84) score=0.50 events=
+I (37314) gesture_service: Top3: five 0.462 | four 0.360 | no_gesture 0.055
+I (37384) app: Gesture: one (94%), box=(34,37 118x84), hand=0.50, dets=1, detect=125 ms, classify=68 ms, verifier=0.94 USED (61 ms)
+I (37464) app: Gesture loop: 20 frames in 5277 ms (3.7 fps, wait 5 ms, detect 125 ms, classify 68 ms/10 frames, AI total 192 ms, render 64 ms)
+I (37464) app: UART link: tx=163 tx_err=0 rx=162 crc_err=0 format_err=0 last_ack=161
+I (37474) app: Tracker: measured=20 coast=0 acquired=0 reacquired=0 lost=0
+I (37474) app: UART RX: ack_seq=162 flags=0x01 cmd=0 stm32_ms=43883 rx_frames=163
+I (37614) gesture_service: TRACK raw=1 [0.73@(42,47 111x82)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(42,47 111x82) score=0.73 events=
+I (37684) app: UART RX: ack_seq=163 flags=0x01 cmd=0 stm32_ms=44120 rx_frames=164
+I (37814) gesture_service: TRACK raw=1 [0.27@(41,48 117x87)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(41,48 117x87) score=0.27 events=
+I (37884) gesture_service: Top3: five 0.952 | ok 0.015 | four 0.011
+I (37884) app: Gesture: five (95%), box=(41,48 117x87), hand=0.27, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (37974) app: UART RX: ack_seq=164 flags=0x01 cmd=0 stm32_ms=44413 rx_frames=165
+I (38104) gesture_service: TRACK raw=1 [0.62@(42,52 116x81)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(42,52 116x81) score=0.62 events=
+I (38164) app: UART RX: ack_seq=165 flags=0x01 cmd=0 stm32_ms=44604 rx_frames=166
+I (38294) gesture_service: TRACK raw=1 [0.73@(45,54 100x78)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(45,54 100x78) score=0.73 events=
+I (38374) gesture_service: Top3: five 0.968 | no_gesture 0.014 | four 0.008
+I (38374) app: Gesture: five (97%), box=(45,54 100x78), hand=0.73, dets=1, detect=125 ms, classify=69 ms, verifier=0.00 (0 ms)
+I (38454) app: UART RX: ack_seq=166 flags=0x01 cmd=0 stm32_ms=44878 rx_frames=167
+I (38584) gesture_service: TRACK raw=1 [0.73@(45,54 116x78)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(45,54 116x78) score=0.73 events=
+I (38644) app: UART RX: ack_seq=167 flags=0x01 cmd=0 stm32_ms=45085 rx_frames=168
+I (38774) gesture_service: TRACK raw=1 [0.62@(47,54 94x78)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(47,54 94x78) score=0.62 events=
+I (38844) gesture_service: Top3: five 0.997 | no_gesture 0.001 | no_hand 0.000
+I (38844) app: Gesture: five (100%), box=(47,54 94x78), hand=0.62, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (38924) app: UART RX: ack_seq=168 flags=0x01 cmd=0 stm32_ms=45351 rx_frames=169
+I (39054) gesture_service: TRACK raw=1 [0.62@(48,54 98x77)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(48,54 98x77) score=0.62 events=
+I (39114) app: UART RX: ack_seq=169 flags=0x01 cmd=0 stm32_ms=45557 rx_frames=170
+I (39254) gesture_service: TRACK raw=1 [0.38@(51,50 110x82)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(51,50 110x82) score=0.38 events=
+I (39324) gesture_service: Top3: five 0.979 | no_gesture 0.007 | four 0.005
+I (39324) app: Gesture: five (98%), box=(51,50 110x82), hand=0.38, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (39404) app: UART RX: ack_seq=170 flags=0x01 cmd=0 stm32_ms=45829 rx_frames=171
+I (39534) gesture_service: TRACK raw=1 [0.73@(54,50 125x82)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(54,50 125x82) score=0.73 events=
+I (39594) app: UART RX: ack_seq=171 flags=0x01 cmd=0 stm32_ms=46036 rx_frames=172
+I (39724) gesture_service: TRACK raw=1 [0.62@(52,77 69x52)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(52,77 69x52) score=0.62 events=
+I (39794) gesture_service: Top3: no_gesture 0.927 | dislike 0.032 | call 0.019
+I (39864) app: Gesture: no_gesture (93%), box=(52,77 69x52), hand=0.62, dets=1, detect=124 ms, classify=70 ms, verifier=0.00 (61 ms)
+I (39944) app: UART RX: ack_seq=172 flags=0x01 cmd=0 stm32_ms=46363 rx_frames=173
+I (40074) gesture_service: TRACK raw=1 [0.50@(38,78 85x53)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(38,78 85x53) score=0.50 events=
+I (40134) app: UART RX: ack_seq=173 flags=0x01 cmd=0 stm32_ms=46576 rx_frames=174
+I (40274) gesture_service: TRACK raw=1 [0.27@(32,77 93x55)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(32,77 93x55) score=0.27 events=
+I (40344) gesture_service: Top3: no_gesture 0.404 | no_hand 0.404 | dislike 0.102
+I (40404) app: Gesture: no_gesture (40%), box=(32,77 93x55), hand=0.27, dets=1, detect=124 ms, classify=70 ms, verifier=0.01 (61 ms)
+I (40474) app: UART RX: ack_seq=174 flags=0x01 cmd=0 stm32_ms=46913 rx_frames=175
+I (40604) gesture_service: TRACK raw=2 [0.27@(32,77 101x56) 0.27@(42,54 130x79)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(32,77 101x56) score=0.27 events=
+I (40674) app: UART RX: ack_seq=175 flags=0x01 cmd=0 stm32_ms=47111 rx_frames=176
+I (40804) gesture_service: TRACK raw=1 [0.18@(42,77 90x54)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(42,77 90x54) score=0.18 events=
+I (40874) gesture_service: Top3: dislike 0.818 | no_gesture 0.098 | no_hand 0.028
+I (40874) app: Gesture: dislike (82%), box=(42,77 90x54), hand=0.18, dets=1, detect=124 ms, classify=70 ms, verifier=0.00 (0 ms)
+I (40964) app: UART RX: ack_seq=176 flags=0x01 cmd=0 stm32_ms=47383 rx_frames=177
+I (41094) gesture_service: TRACK raw=2 [0.38@(51,77 70x49) 0.18@(52,54 121x75)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(51,77 70x49) score=0.38 events=
+I (41164) app: UART RX: ack_seq=177 flags=0x01 cmd=0 stm32_ms=47597 rx_frames=178
+I (41294) gesture_service: TRACK raw=1 [0.18@(42,54 130x85)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(42,54 130x85) score=0.18 events=
+I (41364) gesture_service: Top3: no_gesture 0.581 | two 0.311 | no_hand 0.089
+I (41424) app: Gesture: one (84%), box=(42,54 130x85), hand=0.18, dets=1, detect=125 ms, classify=69 ms, verifier=0.84 USED (61 ms)
+I (41504) app: UART RX: ack_seq=178 flags=0x01 cmd=0 stm32_ms=47926 rx_frames=179
+I (41634) gesture_service: TRACK raw=1 [0.27@(45,68 120x70)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(45,68 120x70) score=0.27 events=
+I (41704) app: UART RX: ack_seq=179 flags=0x01 cmd=0 stm32_ms=48140 rx_frames=180
+I (41834) gesture_service: TRACK raw=2 [0.27@(101,107 57x36) 0.18@(47,82 75x51)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(47,82 75x51) score=0.18 events=
+I (41904) gesture_service: Top3: no_gesture 0.992 | no_hand 0.003 | call 0.001
+I (42034) app: Gesture: no_gesture (99%), box=(47,82 75x51), hand=0.18, dets=2, detect=126 ms, classify=136 ms, verifier=0.00 (60 ms)
+I (42114) app: UART RX: ack_seq=180 flags=0x01 cmd=0 stm32_ms=48539 rx_frames=181
+I (42244) gesture_service: TRACK raw=1 [0.38@(48,80 118x63)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(48,80 118x63) score=0.38 events=
+I (42314) app: UART RX: ack_seq=181 flags=0x01 cmd=0 stm32_ms=48770 rx_frames=182
+I (42444) gesture_service: TRACK raw=2 [0.27@(49,82 71x53) 0.18@(50,68 119x74)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(50,68 119x74) score=0.18 events=
+I (42514) gesture_service: Top3: two 0.774 | no_gesture 0.196 | no_hand 0.011
+I (42584) app: Gesture: two (77%), box=(50,68 119x74), hand=0.18, dets=2, detect=125 ms, classify=137 ms, verifier=0.00 (0 ms)
+I (42664) app: Gesture loop: 20 frames in 5188 ms (3.8 fps, wait 5 ms, detect 125 ms, classify 82 ms/10 frames, AI total 181 ms, render 69 ms)
+I (42664) app: UART link: tx=183 tx_err=0 rx=182 crc_err=0 format_err=0 last_ack=181
+I (42674) app: Tracker: measured=20 coast=0 acquired=0 reacquired=0 lost=0
+I (42684) app: UART RX: ack_seq=182 flags=0x01 cmd=0 stm32_ms=49087 rx_frames=183
+I (42824) gesture_service: TRACK raw=1 [0.38@(50,84 99x58)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(50,84 99x58) score=0.38 events=
+I (42884) app: UART RX: ack_seq=183 flags=0x01 cmd=0 stm32_ms=49324 rx_frames=184
+I (43024) gesture_service: TRACK raw=1 [0.27@(50,81 73x58)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(50,81 73x58) score=0.27 events=
+I (43084) gesture_service: Top3: no_gesture 0.916 | dislike 0.066 | call 0.003
+I (43154) app: Gesture: no_gesture (92%), box=(50,81 73x58), hand=0.27, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (61 ms)
+I (43234) app: UART RX: ack_seq=184 flags=0x01 cmd=0 stm32_ms=49653 rx_frames=185
+I (43364) gesture_service: TRACK raw=1 [0.18@(48,67 125x78)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(48,67 125x78) score=0.18 events=
+I (43424) app: UART RX: ack_seq=185 flags=0x01 cmd=0 stm32_ms=49865 rx_frames=186
+I (43564) gesture_service: TRACK raw=1 [0.50@(47,84 119x58)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(47,84 119x58) score=0.50 events=
+I (43634) gesture_service: Top3: no_hand 0.669 | two 0.217 | no_gesture 0.043
+I (43694) app: Gesture: no_hand (67%), box=(47,84 119x58), hand=0.50, dets=1, detect=126 ms, classify=68 ms, verifier=0.02 (61 ms)
+I (43774) app: UART RX: ack_seq=186 flags=0x01 cmd=0 stm32_ms=50194 rx_frames=187
+I (43904) gesture_service: TRACK raw=1 [0.50@(47,72 119x79)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(47,72 119x79) score=0.50 events=
+I (43964) app: UART RX: ack_seq=187 flags=0x01 cmd=0 stm32_ms=50413 rx_frames=188
+I (44094) gesture_service: TRACK raw=1 [0.22@(46,82 74x53)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(46,82 74x53) score=0.22 events=
+I (44164) gesture_service: Top3: no_gesture 0.982 | no_hand 0.006 | call 0.004
+I (44224) app: Gesture: no_gesture (98%), box=(46,82 74x53), hand=0.22, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (61 ms)
+I (44314) app: UART RX: ack_seq=188 flags=0x01 cmd=0 stm32_ms=50730 rx_frames=189
+I (44444) gesture_service: TRACK raw=1 [0.50@(47,81 112x64)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(47,81 112x64) score=0.50 events=
+I (44514) app: UART RX: ack_seq=189 flags=0x01 cmd=0 stm32_ms=50946 rx_frames=190
+I (44644) gesture_service: TRACK raw=0 [] -> COAST found=1 measured=0 coast=1 miss=1 box=(47,81 112x64) score=0.50 events=C
+I (44644) app: Hand coasting: hold box=(47,81 112x64), score=0.50, miss=1 (latest raw dets=0)
+I (44704) app: UART RX: ack_seq=190 flags=0x01 cmd=0 stm32_ms=51150 rx_frames=191
+I (44834) gesture_service: TRACK raw=1 [0.18@(47,82 122x66)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(47,82 122x66) score=0.18 events=R
+I (44834) app: Hand reacquired: box=(47,82 122x66), score=0.18, after 1 coast frames
+I (44904) app: UART RX: ack_seq=191 flags=0x01 cmd=0 stm32_ms=51345 rx_frames=192
+I (45034) gesture_service: TRACK raw=1 [0.38@(44,67 112x78)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(44,67 112x78) score=0.38 events=
+I (45114) gesture_service: Top3: no_gesture 0.687 | two 0.223 | one 0.027
+I (45174) app: Gesture: no_gesture (69%), box=(44,67 112x78), hand=0.38, dets=1, detect=124 ms, classify=70 ms, verifier=0.05 (61 ms)
+I (45244) app: UART RX: ack_seq=192 flags=0x01 cmd=0 stm32_ms=51674 rx_frames=193
+I (45374) gesture_service: TRACK raw=1 [0.62@(42,31 113x122)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(42,31 113x122) score=0.62 events=
+I (45444) app: UART RX: ack_seq=193 flags=0x01 cmd=0 stm32_ms=51881 rx_frames=194
+I (45574) gesture_service: TRACK raw=1 [0.73@(48,32 130x136)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(48,32 130x136) score=0.73 events=
+I (45644) gesture_service: Top3: four 1.000 | three 0.000 | no_gesture 0.000
+I (45644) app: Gesture: four (100%), box=(48,32 130x136), hand=0.73, dets=1, detect=124 ms, classify=70 ms, verifier=0.00 (0 ms)
+I (45734) app: UART RX: ack_seq=194 flags=0x01 cmd=0 stm32_ms=52156 rx_frames=195
+I (45864) gesture_service: TRACK raw=1 [0.82@(65,18 140x151)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(65,18 140x151) score=0.82 events=
+I (45934) app: UART RX: ack_seq=195 flags=0x01 cmd=0 stm32_ms=52370 rx_frames=196
+I (46064) gesture_service: TRACK raw=1 [0.62@(67,22 144x164)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(67,22 144x164) score=0.62 events=
+I (46134) gesture_service: Top3: four 0.980 | three 0.016 | no_hand 0.001
+I (46134) app: Gesture: four (98%), box=(67,22 144x164), hand=0.62, dets=1, detect=125 ms, classify=69 ms, verifier=0.00 (0 ms)
+I (46214) app: UART RX: ack_seq=196 flags=0x01 cmd=0 stm32_ms=52644 rx_frames=197
+I (46344) gesture_service: TRACK raw=1 [0.73@(77,25 132x163)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,25 132x163) score=0.73 events=
+I (46414) app: UART RX: ack_seq=197 flags=0x01 cmd=0 stm32_ms=52852 rx_frames=198
+I (46544) gesture_service: TRACK raw=1 [0.82@(88,28 124x157)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(88,28 124x157) score=0.82 events=
+I (46614) gesture_service: Top3: four 0.999 | three 0.000 | no_gesture 0.000
+I (46614) app: Gesture: four (100%), box=(88,28 124x157), hand=0.82, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (46694) app: UART RX: ack_seq=198 flags=0x01 cmd=0 stm32_ms=53127 rx_frames=199
+I (46824) gesture_service: TRACK raw=1 [0.82@(90,28 126x160)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(90,28 126x160) score=0.82 events=
+I (46894) app: UART RX: ack_seq=199 flags=0x01 cmd=0 stm32_ms=53331 rx_frames=200
+I (47024) gesture_service: TRACK raw=1 [0.73@(95,27 128x161)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(95,27 128x161) score=0.73 events=
+I (47094) gesture_service: Top3: four 0.999 | three 0.000 | no_gesture 0.000
+I (47094) app: Gesture: four (100%), box=(95,27 128x161), hand=0.73, dets=1, detect=124 ms, classify=70 ms, verifier=0.00 (0 ms)
+I (47164) app: UART RX: ack_seq=200 flags=0x01 cmd=0 stm32_ms=53603 rx_frames=201
+I (47294) gesture_service: TRACK raw=1 [0.62@(95,28 127x160)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(95,28 127x160) score=0.62 events=
+I (47364) app: UART RX: ack_seq=201 flags=0x01 cmd=0 stm32_ms=53801 rx_frames=202
+I (47494) gesture_service: TRACK raw=1 [0.88@(94,30 122x158)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(94,30 122x158) score=0.88 events=
+I (47564) gesture_service: Top3: four 0.998 | three 0.001 | no_gesture 0.000
+I (47564) app: Gesture: four (100%), box=(94,30 122x158), hand=0.88, dets=1, detect=125 ms, classify=69 ms, verifier=0.00 (0 ms)
+I (47634) app: UART RX: ack_seq=202 flags=0x01 cmd=0 stm32_ms=54075 rx_frames=203
+I (47774) gesture_service: TRACK raw=1 [0.82@(90,28 126x160)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(90,28 126x160) score=0.82 events=
+I (47834) app: Gesture loop: 21 frames in 5155 ms (4.0 fps, wait 5 ms, detect 125 ms, classify 69 ms/9 frames, AI total 168 ms, render 67 ms)
+I (47834) app: UART link: tx=204 tx_err=0 rx=203 crc_err=0 format_err=0 last_ack=202
+I (47844) app: Tracker: measured=20 coast=1 acquired=0 reacquired=1 lost=0
+I (47854) app: UART RX: ack_seq=203 flags=0x01 cmd=0 stm32_ms=54274 rx_frames=204
+I (47994) gesture_service: TRACK raw=1 [0.62@(98,31 141x155)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(98,31 141x155) score=0.62 events=
+I (48064) gesture_service: Top3: three 0.999 | no_hand 0.001 | two 0.000
+I (48064) app: Gesture: three (100%), box=(98,31 141x155), hand=0.62, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (48134) app: UART RX: ack_seq=204 flags=0x01 cmd=0 stm32_ms=54570 rx_frames=205
+I (48274) gesture_service: TRACK raw=1 [0.62@(95,34 120x155)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(95,34 120x155) score=0.62 events=
+I (48334) app: UART RX: ack_seq=205 flags=0x01 cmd=0 stm32_ms=54774 rx_frames=206
+I (48464) gesture_service: TRACK raw=1 [0.62@(95,32 123x153)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(95,32 123x153) score=0.62 events=
+I (48534) gesture_service: Top3: three 1.000 | two 0.000 | four 0.000
+I (48534) app: Gesture: three (100%), box=(95,32 123x153), hand=0.62, dets=1, detect=124 ms, classify=70 ms, verifier=0.00 (0 ms)
+I (48604) app: UART RX: ack_seq=206 flags=0x01 cmd=0 stm32_ms=55045 rx_frames=207
+I (48734) gesture_service: TRACK raw=1 [0.38@(88,32 127x160)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(88,32 127x160) score=0.38 events=
+I (48804) app: UART RX: ack_seq=207 flags=0x01 cmd=0 stm32_ms=55239 rx_frames=208
+I (48934) gesture_service: TRACK raw=1 [0.62@(94,34 138x157)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(94,34 138x157) score=0.62 events=
+I (49004) gesture_service: Top3: three 1.000 | two 0.000 | no_hand 0.000
+I (49004) app: Gesture: three (100%), box=(94,34 138x157), hand=0.62, dets=1, detect=126 ms, classify=69 ms, verifier=0.00 (0 ms)
+I (49074) app: UART RX: ack_seq=208 flags=0x01 cmd=0 stm32_ms=55514 rx_frames=209
+I (49204) gesture_service: TRACK raw=1 [0.50@(90,35 101x160)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(90,35 101x160) score=0.50 events=
+I (49274) app: UART RX: ack_seq=209 flags=0x01 cmd=0 stm32_ms=55710 rx_frames=210
+I (49404) gesture_service: TRACK raw=1 [0.27@(92,38 89x155)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(92,38 89x155) score=0.27 events=
+I (49474) gesture_service: Top3: two 0.661 | no_gesture 0.215 | three 0.101
+I (49474) app: Gesture: two (66%), box=(92,38 89x155), hand=0.27, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (49554) app: UART RX: ack_seq=210 flags=0x01 cmd=0 stm32_ms=55983 rx_frames=211
+I (49694) gesture_service: TRACK raw=1 [0.82@(90,38 95x157)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(90,38 95x157) score=0.82 events=
+I (49754) app: UART RX: ack_seq=211 flags=0x01 cmd=0 stm32_ms=56194 rx_frames=212
+I (49884) gesture_service: TRACK raw=1 [0.62@(88,38 93x158)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(88,38 93x158) score=0.62 events=
+I (49954) gesture_service: Top3: two 0.995 | no_gesture 0.003 | three 0.001
+I (49954) app: Gesture: two (99%), box=(88,38 93x158), hand=0.62, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (50044) app: UART RX: ack_seq=212 flags=0x01 cmd=0 stm32_ms=56467 rx_frames=213
+I (50174) gesture_service: TRACK raw=1 [0.62@(84,38 98x153)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(84,38 98x153) score=0.62 events=
+I (50234) app: UART RX: ack_seq=213 flags=0x01 cmd=0 stm32_ms=56673 rx_frames=214
+I (50364) gesture_service: TRACK raw=1 [0.62@(78,35 103x157)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(78,35 103x157) score=0.62 events=
+I (50434) gesture_service: Top3: two 0.999 | no_gesture 0.000 | three 0.000
+I (50434) app: Gesture: two (100%), box=(78,35 103x157), hand=0.62, dets=1, detect=125 ms, classify=69 ms, verifier=0.00 (0 ms)
+I (50514) app: UART RX: ack_seq=214 flags=0x01 cmd=0 stm32_ms=56945 rx_frames=215
+I (50644) gesture_service: TRACK raw=1 [0.62@(71,35 105x164)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(71,35 105x164) score=0.62 events=
+I (50714) app: UART RX: ack_seq=215 flags=0x01 cmd=0 stm32_ms=57150 rx_frames=216
+I (50844) gesture_service: TRACK raw=1 [0.73@(74,38 102x158)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(74,38 102x158) score=0.73 events=
+I (50914) gesture_service: Top3: two 0.996 | three 0.001 | no_gesture 0.001
+I (50914) app: Gesture: two (100%), box=(74,38 102x158), hand=0.73, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (50984) app: UART RX: ack_seq=216 flags=0x01 cmd=0 stm32_ms=57422 rx_frames=217
+I (51114) gesture_service: TRACK raw=1 [0.50@(72,40 103x161)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(72,40 103x161) score=0.50 events=
+I (51184) app: UART RX: ack_seq=217 flags=0x01 cmd=0 stm32_ms=57618 rx_frames=218
+I (51314) gesture_service: TRACK raw=0 [] -> COAST found=1 measured=0 coast=1 miss=1 box=(72,40 103x161) score=0.50 events=C
+I (51314) app: Hand coasting: hold box=(72,40 103x161), score=0.50, miss=1 (latest raw dets=0)
+I (51374) app: UART RX: ack_seq=218 flags=0x01 cmd=0 stm32_ms=57823 rx_frames=219
+I (51504) gesture_service: TRACK raw=1 [0.38@(75,41 110x161)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,41 110x161) score=0.38 events=R
+I (51504) app: Hand reacquired: box=(75,41 110x161), score=0.38, after 1 coast frames
+I (51584) app: UART RX: ack_seq=219 flags=0x01 cmd=0 stm32_ms=58017 rx_frames=220
+I (51714) gesture_service: TRACK raw=1 [0.73@(74,41 92x161)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(74,41 92x161) score=0.73 events=
+I (51784) gesture_service: Top3: two 0.971 | one 0.020 | no_gesture 0.006
+I (51784) app: Gesture: two (97%), box=(74,41 92x161), hand=0.73, dets=1, detect=124 ms, classify=70 ms, verifier=0.00 (0 ms)
+I (51864) app: UART RX: ack_seq=220 flags=0x01 cmd=0 stm32_ms=58291 rx_frames=221
+I (51994) gesture_service: TRACK raw=1 [0.62@(74,42 81x160)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(74,42 81x160) score=0.62 events=
+I (52064) app: UART RX: ack_seq=221 flags=0x01 cmd=0 stm32_ms=58495 rx_frames=222
+I (52194) gesture_service: TRACK raw=1 [0.50@(70,45 83x164)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(70,45 83x164) score=0.50 events=
+I (52264) gesture_service: Top3: one 0.804 | two 0.123 | no_gesture 0.040
+I (52264) app: Gesture: one (80%), box=(70,45 83x164), hand=0.50, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (52344) app: UART RX: ack_seq=222 flags=0x01 cmd=0 stm32_ms=58770 rx_frames=223
+I (52484) gesture_service: TRACK raw=1 [0.62@(71,44 85x162)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(71,44 85x162) score=0.62 events=
+I (52544) app: UART RX: ack_seq=223 flags=0x01 cmd=0 stm32_ms=58983 rx_frames=224
+I (52674) gesture_service: TRACK raw=1 [0.38@(75,42 86x170)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,42 86x170) score=0.38 events=
+I (52744) gesture_service: Top3: one 0.989 | no_gesture 0.004 | two 0.003
+I (52744) app: Gesture: one (99%), box=(75,42 86x170), hand=0.38, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (52834) app: UART RX: ack_seq=224 flags=0x01 cmd=0 stm32_ms=59270 rx_frames=225
+I (52964) gesture_service: TRACK raw=1 [0.38@(71,42 88x169)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(71,42 88x169) score=0.38 events=
+I (53024) app: Gesture loop: 22 frames in 5171 ms (4.2 fps, wait 5 ms, detect 125 ms, classify 69 ms/10 frames, AI total 158 ms, render 66 ms)
+I (53024) app: UART link: tx=226 tx_err=0 rx=225 crc_err=0 format_err=0 last_ack=224
+I (53034) app: Tracker: measured=21 coast=1 acquired=0 reacquired=1 lost=0
+I (53044) app: UART RX: ack_seq=225 flags=0x01 cmd=0 stm32_ms=59462 rx_frames=226
+I (53174) gesture_service: TRACK raw=1 [0.73@(71,44 88x169)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(71,44 88x169) score=0.73 events=
+I (53244) gesture_service: Top3: two 0.584 | one 0.354 | no_gesture 0.029
+I (53244) app: Gesture: two (58%), box=(71,44 88x169), hand=0.73, dets=1, detect=125 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (53334) app: UART RX: ack_seq=226 flags=0x01 cmd=0 stm32_ms=59770 rx_frames=227
+I (53464) gesture_service: TRACK raw=1 [0.62@(71,41 84x172)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(71,41 84x172) score=0.62 events=
+I (53534) app: UART RX: ack_seq=227 flags=0x01 cmd=0 stm32_ms=59966 rx_frames=228
+I (53664) gesture_service: TRACK raw=1 [0.82@(75,88 87x115)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,88 87x115) score=0.82 events=
+I (53734) gesture_service: Top3: no_gesture 0.844 | dislike 0.129 | no_hand 0.006
+I (53794) app: Gesture: no_gesture (84%), box=(75,88 87x115), hand=0.82, dets=1, detect=126 ms, classify=68 ms, verifier=0.13 (61 ms)
+I (53874) app: UART RX: ack_seq=228 flags=0x01 cmd=0 stm32_ms=60295 rx_frames=229
+I (54004) gesture_service: TRACK raw=1 [0.82@(70,92 89x113)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(70,92 89x113) score=0.82 events=
+I (54064) app: UART RX: ack_seq=229 flags=0x01 cmd=0 stm32_ms=60508 rx_frames=230
+I (54204) gesture_service: TRACK raw=1 [0.82@(72,90 89x112)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(72,90 89x112) score=0.82 events=
+I (54274) gesture_service: Top3: no_gesture 0.995 | one 0.002 | two 0.001
+I (54334) app: Gesture: no_gesture (100%), box=(72,90 89x112), hand=0.82, dets=1, detect=126 ms, classify=68 ms, verifier=0.07 (61 ms)
+I (54404) app: UART RX: ack_seq=230 flags=0x01 cmd=0 stm32_ms=60835 rx_frames=231
+I (54534) gesture_service: TRACK raw=1 [0.88@(71,91 90x110)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(71,91 90x110) score=0.88 events=
+I (54594) app: UART RX: ack_seq=231 flags=0x01 cmd=0 stm32_ms=61040 rx_frames=232
+I (54724) gesture_service: TRACK raw=1 [0.82@(71,88 90x111)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(71,88 90x111) score=0.82 events=
+I (54794) gesture_service: Top3: no_gesture 0.995 | one 0.002 | no_hand 0.001
+I (54864) app: Gesture: no_gesture (100%), box=(71,88 90x111), hand=0.82, dets=1, detect=126 ms, classify=68 ms, verifier=0.06 (61 ms)
+I (54924) app: UART RX: ack_seq=232 flags=0x01 cmd=0 stm32_ms=61362 rx_frames=233
+I (55054) gesture_service: TRACK raw=1 [0.88@(74,87 85x114)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(74,87 85x114) score=0.88 events=
+I (55114) app: UART RX: ack_seq=233 flags=0x01 cmd=0 stm32_ms=61557 rx_frames=234
+I (55254) gesture_service: TRACK raw=1 [0.82@(74,88 89x115)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(74,88 89x115) score=0.82 events=
+I (55324) gesture_service: Top3: no_gesture 0.997 | dislike 0.001 | one 0.000
+I (55384) app: Gesture: no_gesture (100%), box=(74,88 89x115), hand=0.82, dets=1, detect=126 ms, classify=69 ms, verifier=0.05 (61 ms)
+I (55444) app: UART RX: ack_seq=234 flags=0x01 cmd=0 stm32_ms=61884 rx_frames=235
+I (55574) gesture_service: TRACK raw=1 [0.82@(77,87 86x111)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,87 86x111) score=0.82 events=
+I (55644) app: UART RX: ack_seq=235 flags=0x01 cmd=0 stm32_ms=62082 rx_frames=236
+I (55774) gesture_service: TRACK raw=1 [0.88@(77,84 85x112)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,84 85x112) score=0.88 events=
+I (55844) gesture_service: Top3: no_gesture 1.000 | one 0.000 | dislike 0.000
+I (55904) app: Gesture: no_gesture (100%), box=(77,84 85x112), hand=0.88, dets=1, detect=125 ms, classify=69 ms, verifier=0.03 (61 ms)
+I (55974) app: UART RX: ack_seq=236 flags=0x01 cmd=0 stm32_ms=62413 rx_frames=237
+I (56104) gesture_service: TRACK raw=1 [0.73@(62,71 96x128)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(62,71 96x128) score=0.73 events=
+I (56174) app: UART RX: ack_seq=237 flags=0x01 cmd=0 stm32_ms=62607 rx_frames=238
+I (56304) gesture_service: TRACK raw=1 [0.82@(67,42 168x166)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(67,42 168x166) score=0.82 events=
+I (56374) gesture_service: Top3: five 0.992 | four 0.002 | no_hand 0.002
+I (56374) app: Gesture: five (99%), box=(67,42 168x166), hand=0.82, dets=1, detect=125 ms, classify=70 ms, verifier=0.00 (0 ms)
+I (56464) app: UART RX: ack_seq=238 flags=0x01 cmd=0 stm32_ms=62882 rx_frames=239
+I (56594) gesture_service: TRACK raw=1 [0.62@(65,41 163x162)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(65,41 163x162) score=0.62 events=
+I (56664) app: UART RX: ack_seq=239 flags=0x01 cmd=0 stm32_ms=63096 rx_frames=240
+I (56794) gesture_service: TRACK raw=1 [0.62@(64,42 164x163)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(64,42 164x163) score=0.62 events=
+I (56864) gesture_service: Top3: five 0.849 | four 0.070 | no_hand 0.042
+I (56864) app: Gesture: five (85%), box=(64,42 164x163), hand=0.62, dets=1, detect=127 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (56934) app: UART RX: ack_seq=240 flags=0x01 cmd=0 stm32_ms=63371 rx_frames=241
+I (57064) gesture_service: TRACK raw=1 [0.82@(65,40 167x161)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(65,40 167x161) score=0.82 events=
+I (57134) app: UART RX: ack_seq=241 flags=0x01 cmd=0 stm32_ms=63572 rx_frames=242
+I (57264) gesture_service: TRACK raw=1 [0.50@(65,42 164x161)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(65,42 164x161) score=0.50 events=
+I (57334) gesture_service: Top3: five 0.974 | four 0.010 | no_hand 0.007
+I (57334) app: Gesture: five (97%), box=(65,42 164x161), hand=0.50, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (57414) app: UART RX: ack_seq=242 flags=0x01 cmd=0 stm32_ms=63846 rx_frames=243
+I (57554) gesture_service: TRACK raw=1 [0.73@(64,41 164x164)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(64,41 164x164) score=0.73 events=
+I (57614) app: UART RX: ack_seq=243 flags=0x01 cmd=0 stm32_ms=64054 rx_frames=244
+I (57744) gesture_service: TRACK raw=1 [0.88@(68,42 167x166)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(68,42 167x166) score=0.88 events=
+I (57824) gesture_service: Top3: five 0.874 | four 0.104 | no_gesture 0.008
+I (57824) app: Gesture: five (87%), box=(68,42 167x166), hand=0.88, dets=1, detect=125 ms, classify=69 ms, verifier=0.00 (0 ms)
+I (57904) app: UART RX: ack_seq=244 flags=0x01 cmd=0 stm32_ms=64328 rx_frames=245
+I (58034) gesture_service: TRACK raw=1 [0.50@(70,45 169x154)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(70,45 169x154) score=0.50 events=
+I (58104) app: Gesture loop: 20 frames in 5060 ms (3.9 fps, wait 5 ms, detect 126 ms, classify 69 ms/10 frames, AI total 177 ms, render 67 ms)
+I (58104) app: UART link: tx=246 tx_err=0 rx=245 crc_err=0 format_err=0 last_ack=244
+I (58104) app: Tracker: measured=20 coast=0 acquired=0 reacquired=0 lost=0
+I (58114) app: UART RX: ack_seq=245 flags=0x01 cmd=0 stm32_ms=64536 rx_frames=246
+I (58254) gesture_service: TRACK raw=1 [0.27@(102,54 119x138)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(102,54 119x138) score=0.27 events=
+I (58324) gesture_service: Top3: no_hand 0.965 | no_gesture 0.029 | call 0.002
+I (58384) app: Gesture: no_hand (97%), box=(102,54 119x138), hand=0.27, dets=1, detect=126 ms, classify=68 ms, verifier=0.06 (61 ms)
+I (58464) app: UART RX: ack_seq=246 flags=0x01 cmd=0 stm32_ms=64888 rx_frames=247
+I (58594) gesture_service: TRACK raw=1 [0.50@(88,40 115x172)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(88,40 115x172) score=0.50 events=
+I (58664) app: UART RX: ack_seq=247 flags=0x01 cmd=0 stm32_ms=65101 rx_frames=248
+I (58794) gesture_service: TRACK raw=1 [0.62@(87,115 115x98)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(87,115 115x98) score=0.62 events=
+I (58864) gesture_service: Top3: no_hand 0.980 | no_gesture 0.018 | two 0.000
+I (58924) app: Gesture: no_hand (98%), box=(87,115 115x98), hand=0.62, dets=1, detect=126 ms, classify=68 ms, verifier=0.15 (61 ms)
+I (59004) app: UART RX: ack_seq=248 flags=0x01 cmd=0 stm32_ms=65430 rx_frames=249
+I (59134) gesture_service: TRACK raw=1 [0.88@(84,118 119x94)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(84,118 119x94) score=0.88 events=
+I (59204) app: UART RX: ack_seq=249 flags=0x01 cmd=0 stm32_ms=102 rx_frames=250
+I (59334) gesture_service: TRACK raw=1 [0.73@(81,115 120x98)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(81,115 120x98) score=0.73 events=
+I (59404) gesture_service: Top3: no_hand 0.901 | no_gesture 0.095 | two 0.001
+I (59464) app: Gesture: one (62%), box=(81,115 120x98), hand=0.73, dets=1, detect=126 ms, classify=68 ms, verifier=0.62 USED (61 ms)
+I (59544) app: UART RX: ack_seq=250 flags=0x01 cmd=0 stm32_ms=432 rx_frames=251
+I (59684) gesture_service: TRACK raw=1 [0.88@(85,118 117x91)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(85,118 117x91) score=0.88 events=
+I (59744) app: UART RX: ack_seq=251 flags=0x01 cmd=0 stm32_ms=647 rx_frames=252
+I (59874) gesture_service: TRACK raw=1 [0.50@(88,28 101x165)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(88,28 101x165) score=0.50 events=
+I (59944) gesture_service: Top3: two 0.862 | three 0.117 | no_gesture 0.008
+I (59944) app: Gesture: two (86%), box=(88,28 101x165), hand=0.50, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (60034) app: UART RX: ack_seq=252 flags=0x01 cmd=0 stm32_ms=920 rx_frames=253
+I (60164) gesture_service: TRACK raw=1 [0.73@(80,28 132x163)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(80,28 132x163) score=0.73 events=
+I (60234) app: UART RX: ack_seq=253 flags=0x01 cmd=0 stm32_ms=1131 rx_frames=254
+I (60364) gesture_service: TRACK raw=1 [0.73@(71,30 124x169)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(71,30 124x169) score=0.73 events=
+I (60434) gesture_service: Top3: two 0.997 | no_gesture 0.001 | no_hand 0.001
+I (60434) app: Gesture: two (100%), box=(71,30 124x169), hand=0.73, dets=1, detect=125 ms, classify=70 ms, verifier=0.00 (0 ms)
+I (60514) app: UART RX: ack_seq=254 flags=0x01 cmd=0 stm32_ms=1406 rx_frames=255
+I (60644) gesture_service: TRACK raw=1 [0.82@(82,28 123x155)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(82,28 123x155) score=0.82 events=
+I (60714) app: UART RX: ack_seq=255 flags=0x01 cmd=0 stm32_ms=1611 rx_frames=256
+I (60844) gesture_service: TRACK raw=1 [0.62@(82,28 116x157)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(82,28 116x157) score=0.62 events=
+I (60914) gesture_service: Top3: two 0.823 | no_gesture 0.126 | three 0.036
+I (60914) app: Gesture: two (82%), box=(82,28 116x157), hand=0.62, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (60994) app: UART RX: ack_seq=256 flags=0x01 cmd=0 stm32_ms=1885 rx_frames=257
+I (61124) gesture_service: TRACK raw=1 [0.73@(67,41 138x152)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(67,41 138x152) score=0.73 events=
+I (61194) app: UART RX: ack_seq=257 flags=0x01 cmd=0 stm32_ms=2094 rx_frames=258
+I (61324) gesture_service: TRACK raw=1 [0.82@(71,40 138x152)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(71,40 138x152) score=0.82 events=
+I (61394) gesture_service: Top3: ok 0.815 | no_gesture 0.086 | no_hand 0.059
+I (61394) app: Gesture: ok (81%), box=(71,40 138x152), hand=0.82, dets=1, detect=125 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (61484) app: UART RX: ack_seq=258 flags=0x01 cmd=0 stm32_ms=2377 rx_frames=259
+I (61614) gesture_service: TRACK raw=1 [0.82@(70,38 141x153)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(70,38 141x153) score=0.82 events=
+I (61674) app: UART RX: ack_seq=259 flags=0x01 cmd=0 stm32_ms=2578 rx_frames=260
+I (61804) gesture_service: TRACK raw=1 [0.82@(70,40 139x153)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(70,40 139x153) score=0.82 events=
+I (61874) gesture_service: Top3: ok 0.728 | no_gesture 0.143 | two 0.053
+I (61874) app: Gesture: ok (73%), box=(70,40 139x153), hand=0.82, dets=1, detect=124 ms, classify=69 ms, verifier=0.00 (0 ms)
+I (61954) app: UART RX: ack_seq=260 flags=0x01 cmd=0 stm32_ms=2844 rx_frames=261
+I (62084) gesture_service: TRACK raw=1 [0.62@(72,44 137x147)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(72,44 137x147) score=0.62 events=
+I (62144) app: UART RX: ack_seq=261 flags=0x01 cmd=0 stm32_ms=3049 rx_frames=262
+I (62284) gesture_service: TRACK raw=1 [0.82@(72,42 137x150)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(72,42 137x150) score=0.82 events=
+I (62354) gesture_service: Top3: ok 0.844 | no_gesture 0.061 | no_hand 0.042
+I (62354) app: Gesture: ok (84%), box=(72,42 137x150), hand=0.82, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (62424) app: UART RX: ack_seq=262 flags=0x01 cmd=0 stm32_ms=3323 rx_frames=263
+I (62554) gesture_service: TRACK raw=1 [0.62@(71,44 140x147)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(71,44 140x147) score=0.62 events=
+I (62624) app: UART RX: ack_seq=263 flags=0x01 cmd=0 stm32_ms=3524 rx_frames=264
+I (62754) gesture_service: TRACK raw=1 [0.50@(77,81 102x118)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,81 102x118) score=0.50 events=
+I (62824) gesture_service: Top3: no_gesture 0.992 | call 0.004 | no_hand 0.001
+I (62884) app: Gesture: no_gesture (99%), box=(77,81 102x118), hand=0.50, dets=1, detect=126 ms, classify=68 ms, verifier=0.09 (61 ms)
+I (62964) app: UART RX: ack_seq=264 flags=0x01 cmd=0 stm32_ms=3852 rx_frames=265
+I (63094) gesture_service: TRACK raw=1 [0.62@(72,81 94x128)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(72,81 94x128) score=0.62 events=
+I (63164) app: Gesture loop: 20 frames in 5049 ms (3.9 fps, wait 5 ms, detect 126 ms, classify 68 ms/10 frames, AI total 174 ms, render 69 ms)
+I (63164) app: UART link: tx=266 tx_err=0 rx=265 crc_err=0 format_err=0 last_ack=264
+I (63174) app: Tracker: measured=20 coast=0 acquired=0 reacquired=0 lost=0
+I (63184) app: UART RX: ack_seq=265 flags=0x01 cmd=0 stm32_ms=4065 rx_frames=266
+I (63314) gesture_service: TRACK raw=2 [0.38@(77,81 94x135) 0.27@(74,61 162x151)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,81 94x135) score=0.38 events=
+I (63394) gesture_service: Top3: no_gesture 0.851 | like 0.062 | no_hand 0.029
+I (63464) app: Gesture: ok (90%), box=(77,81 94x135), hand=0.38, dets=2, detect=126 ms, classify=136 ms, verifier=0.00 (0 ms)
+I (63544) app: UART RX: ack_seq=266 flags=0x01 cmd=0 stm32_ms=4426 rx_frames=267
+I (63674) gesture_service: TRACK raw=1 [0.38@(75,81 153x134)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,81 153x134) score=0.38 events=
+I (63734) app: UART RX: ack_seq=267 flags=0x01 cmd=0 stm32_ms=4640 rx_frames=268
+I (63864) gesture_service: TRACK raw=1 [0.27@(75,78 164x141)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,78 164x141) score=0.27 events=
+I (63934) gesture_service: Top3: no_hand 0.552 | ok 0.430 | no_gesture 0.007
+I (63994) app: Gesture: one (100%), box=(75,78 164x141), hand=0.27, dets=1, detect=124 ms, classify=70 ms, verifier=1.00 USED (61 ms)
+I (64074) app: UART RX: ack_seq=268 flags=0x01 cmd=0 stm32_ms=4962 rx_frames=269
+I (64204) gesture_service: TRACK raw=1 [0.50@(77,71 158x137)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,71 158x137) score=0.50 events=
+I (64274) app: UART RX: ack_seq=269 flags=0x01 cmd=0 stm32_ms=5172 rx_frames=270
+I (64404) gesture_service: TRACK raw=1 [0.62@(78,82 160x137)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(78,82 160x137) score=0.62 events=
+I (64474) gesture_service: Top3: no_hand 0.623 | ok 0.334 | five 0.013
+I (64534) app: Gesture: one (100%), box=(78,82 160x137), hand=0.62, dets=1, detect=125 ms, classify=70 ms, verifier=1.00 USED (61 ms)
+I (64604) app: UART RX: ack_seq=270 flags=0x01 cmd=0 stm32_ms=5502 rx_frames=271
+I (64734) gesture_service: TRACK raw=1 [0.73@(78,82 157x126)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(78,82 157x126) score=0.73 events=
+I (64804) app: UART RX: ack_seq=271 flags=0x01 cmd=0 stm32_ms=5701 rx_frames=272
+I (64934) gesture_service: TRACK raw=1 [0.62@(75,84 104x125)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,84 104x125) score=0.62 events=
+I (65004) gesture_service: Top3: no_gesture 0.981 | no_hand 0.005 | like 0.003
+I (65064) app: Gesture: no_gesture (98%), box=(75,84 104x125), hand=0.62, dets=1, detect=126 ms, classify=68 ms, verifier=0.09 (61 ms)
+I (65144) app: UART RX: ack_seq=272 flags=0x01 cmd=0 stm32_ms=6032 rx_frames=273
+I (65274) gesture_service: TRACK raw=1 [0.62@(72,82 166x134)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(72,82 166x134) score=0.62 events=
+I (65344) app: UART RX: ack_seq=273 flags=0x01 cmd=0 stm32_ms=6244 rx_frames=274
+I (65474) gesture_service: TRACK raw=1 [0.50@(75,87 121x119)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,87 121x119) score=0.50 events=
+I (65544) gesture_service: Top3: no_gesture 0.727 | no_hand 0.162 | ok 0.068
+I (65604) app: Gesture: one (62%), box=(75,87 121x119), hand=0.50, dets=1, detect=126 ms, classify=68 ms, verifier=0.62 USED (61 ms)
+I (65684) app: UART RX: ack_seq=274 flags=0x01 cmd=0 stm32_ms=6572 rx_frames=275
+I (65824) gesture_service: TRACK raw=2 [0.27@(75,87 94x125) 0.18@(77,60 161x139)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,87 94x125) score=0.27 events=
+I (65884) app: UART RX: ack_seq=275 flags=0x01 cmd=0 stm32_ms=6788 rx_frames=276
+I (66014) gesture_service: TRACK raw=1 [0.50@(75,88 127x114)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,88 127x114) score=0.50 events=
+I (66094) gesture_service: Top3: no_hand 0.850 | ok 0.130 | no_gesture 0.008
+I (66154) app: Gesture: one (96%), box=(75,88 127x114), hand=0.50, dets=1, detect=124 ms, classify=70 ms, verifier=0.96 USED (61 ms)
+I (66224) app: UART RX: ack_seq=276 flags=0x01 cmd=0 stm32_ms=7118 rx_frames=277
+I (66354) gesture_service: TRACK raw=1 [0.50@(75,88 158x131)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,88 158x131) score=0.50 events=
+I (66424) app: UART RX: ack_seq=277 flags=0x01 cmd=0 stm32_ms=7325 rx_frames=278
+I (66554) gesture_service: TRACK raw=1 [0.50@(77,80 161x126)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,80 161x126) score=0.50 events=
+I (66624) gesture_service: Top3: no_hand 0.991 | ok 0.006 | three 0.001
+I (66684) app: Gesture: one (100%), box=(77,80 161x126), hand=0.50, dets=1, detect=126 ms, classify=68 ms, verifier=1.00 USED (61 ms)
+I (66754) app: UART RX: ack_seq=278 flags=0x01 cmd=0 stm32_ms=7653 rx_frames=279
+I (66894) gesture_service: TRACK raw=2 [0.73@(74,87 92x121) 0.18@(75,65 160x143)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,65 160x143) score=0.18 events=
+I (66964) app: UART RX: ack_seq=279 flags=0x01 cmd=0 stm32_ms=7877 rx_frames=280
+I (67094) gesture_service: TRACK raw=1 [0.50@(75,74 161x139)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,74 161x139) score=0.50 events=
+I (67164) gesture_service: Top3: ok 0.620 | no_hand 0.376 | three 0.001
+I (67164) app: Gesture: ok (62%), box=(75,74 161x139), hand=0.50, dets=1, detect=126 ms, classify=68 ms, verifier=0.00 (0 ms)
+I (67244) app: UART RX: ack_seq=280 flags=0x01 cmd=0 stm32_ms=8133 rx_frames=281
+I (67374) gesture_service: TRACK raw=1 [0.38@(75,87 93x122)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,87 93x122) score=0.38 events=
+I (67444) app: UART RX: ack_seq=281 flags=0x01 cmd=0 stm32_ms=8341 rx_frames=282
+I (67574) gesture_service: TRACK raw=1 [0.73@(77,87 89x118)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,87 89x118) score=0.73 events=
+I (67644) gesture_service: Top3: no_gesture 0.871 | no_hand 0.081 | like 0.012
+I (67704) app: Gesture: no_gesture (87%), box=(77,87 89x118), hand=0.73, dets=1, detect=125 ms, classify=69 ms, verifier=0.01 (61 ms)
+I (67784) app: UART RX: ack_seq=282 flags=0x01 cmd=0 stm32_ms=8671 rx_frames=283
+I (67914) gesture_service: TRACK raw=2 [0.50@(75,88 94x121) 0.18@(75,62 161x143)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,88 94x121) score=0.50 events=
+I (67984) app: UART RX: ack_seq=283 flags=0x01 cmd=0 stm32_ms=8884 rx_frames=284
+I (68114) gesture_service: TRACK raw=1 [0.50@(75,88 97x121)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,88 97x121) score=0.50 events=
+I (68184) gesture_service: Top3: no_gesture 0.988 | no_hand 0.007 | one 0.001
+I (68244) app: Gesture: no_gesture (99%), box=(75,88 97x121), hand=0.50, dets=1, detect=125 ms, classify=69 ms, verifier=0.03 (61 ms)
+I (68314) app: Gesture loop: 19 frames in 5135 ms (3.7 fps, wait 5 ms, detect 125 ms, classify 76 ms/10 frames, AI total 193 ms, render 69 ms)
+I (68314) app: UART link: tx=285 tx_err=0 rx=284 crc_err=0 format_err=0 last_ack=283
+I (68324) app: Tracker: measured=19 coast=0 acquired=0 reacquired=0 lost=0
+I (68334) app: UART RX: ack_seq=284 flags=0x01 cmd=0 stm32_ms=9234 rx_frames=285
+I (68464) gesture_service: TRACK raw=2 [0.38@(77,87 95x124) 0.18@(77,68 159x133)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,87 95x124) score=0.38 events=
+I (68534) app: UART RX: ack_seq=285 flags=0x01 cmd=0 stm32_ms=9438 rx_frames=286
+I (68674) gesture_service: TRACK raw=1 [0.62@(77,87 145x131)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,87 145x131) score=0.62 events=
+I (68744) gesture_service: Top3: ok 0.444 | no_hand 0.444 | no_gesture 0.047
+I (68804) app: Gesture: one (99%), box=(77,87 145x131), hand=0.62, dets=1, detect=126 ms, classify=69 ms, verifier=0.99 USED (61 ms)
+I (68884) app: UART RX: ack_seq=286 flags=0x01 cmd=0 stm32_ms=9768 rx_frames=287
+I (69014) gesture_service: TRACK raw=1 [0.73@(77,88 156x120)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,88 156x120) score=0.73 events=
+I (69084) app: UART RX: ack_seq=287 flags=0x01 cmd=0 stm32_ms=9982 rx_frames=288
+I (69214) gesture_service: TRACK raw=1 [0.62@(77,88 91x121)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,88 91x121) score=0.62 events=
+I (69284) gesture_service: Top3: no_gesture 0.985 | no_hand 0.005 | like 0.002
+I (69344) app: Gesture: no_gesture (98%), box=(77,88 91x121), hand=0.62, dets=1, detect=126 ms, classify=68 ms, verifier=0.02 (61 ms)
+I (69424) app: UART RX: ack_seq=288 flags=0x01 cmd=0 stm32_ms=10312 rx_frames=289
+I (69554) gesture_service: TRACK raw=2 [0.50@(75,87 90x118) 0.18@(75,65 161x131)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(75,87 90x118) score=0.50 events=
+I (69624) app: UART RX: ack_seq=289 flags=0x01 cmd=0 stm32_ms=10525 rx_frames=290
+I (69754) gesture_service: TRACK raw=2 [0.50@(77,88 92x123) 0.27@(77,65 159x140)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,88 92x123) score=0.50 events=
+I (69824) gesture_service: Top3: no_gesture 0.947 | no_hand 0.015 | like 0.012
+I (69954) app: Gesture: no_gesture (95%), box=(77,88 92x123), hand=0.50, dets=2, detect=126 ms, classify=136 ms, verifier=0.01 (61 ms)
+I (70034) app: UART RX: ack_seq=290 flags=0x01 cmd=0 stm32_ms=10925 rx_frames=291
+I (70164) gesture_service: TRACK raw=2 [0.38@(75,62 161x136) 0.18@(77,87 91x118)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,87 91x118) score=0.18 events=
+I (70234) app: UART RX: ack_seq=291 flags=0x01 cmd=0 stm32_ms=11130 rx_frames=292
+I (70364) gesture_service: TRACK raw=1 [0.38@(77,88 156x117)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(77,88 156x117) score=0.38 events=
+I (70434) gesture_service: Top3: no_hand 0.993 | ok 0.002 | three 0.002
+I (70494) app: Gesture: one (100%), box=(77,88 156x117), hand=0.38, dets=1, detect=125 ms, classify=69 ms, verifier=1.00 USED (61 ms)
+I (70574) app: UART RX: ack_seq=292 flags=0x01 cmd=0 stm32_ms=11462 rx_frames=293
+I (70704) gesture_service: TRACK raw=1 [0.18@(74,88 98x130)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(74,88 98x130) score=0.18 events=
+I (70774) app: UART RX: ack_seq=293 flags=0x01 cmd=0 stm32_ms=11674 rx_frames=294
+I (70904) gesture_service: TRACK raw=1 [0.62@(78,91 155x118)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(78,91 155x118) score=0.62 events=
+I (70974) gesture_service: Top3: no_hand 0.957 | no_gesture 0.020 | ok 0.009
+I (71034) app: Gesture: one (100%), box=(78,91 155x118), hand=0.62, dets=1, detect=126 ms, classify=69 ms, verifier=1.00 USED (61 ms)
+I (71104) app: UART RX: ack_seq=294 flags=0x01 cmd=0 stm32_ms=12005 rx_frames=295
+I (71234) gesture_service: TRACK raw=1 [0.27@(78,60 161x152)] -> TRACK found=1 measured=1 coast=0 miss=0 box=(78,60 161x152) score=0.27 events=
+I (71304) app: UART RX: ack_seq=295 flags=0x01 cmd=0 stm32_ms=12204 rx_frames=296
+I (71434) gesture_service: TRACK raw=0 [] -> COAST found=1 measured=0 coast=1 miss=1 box=(78,60 161x152) score=0.27 events=C
+I (71434) app: Hand coasting: hold box=(78,60 161x152), score=0.27, miss=1 (latest raw dets=0)
+I (71494) app: UART RX: ack_seq=296 flags=0x01 cmd=0 stm32_ms=12407 rx_frames=297
+I (71624) gesture_service: TRACK raw=0 [] -> COAST found=1 measured=0 coast=1 miss=2 box=(78,60 161x152) score=0.27 events=
+I (71684) app: UART RX: ack_seq=297 flags=0x01 cmd=0 stm32_ms=12592 rx_frames=298
+I (71814) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=L
+I (71814) app: Hand lost (tracker coast expired)
+I (71894) app: UART RX: ack_seq=298 flags=0x01 cmd=0 stm32_ms=12781 rx_frames=299
+I (72024) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (72084) app: UART RX: ack_seq=299 flags=0x01 cmd=0 stm32_ms=12991 rx_frames=300
+I (72214) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (72264) app: UART RX: ack_seq=300 flags=0x01 cmd=0 stm32_ms=13176 rx_frames=301
+I (72394) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (72444) app: UART RX: ack_seq=301 flags=0x01 cmd=0 stm32_ms=13377 rx_frames=302
+I (72584) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (72634) app: UART RX: ack_seq=302 flags=0x01 cmd=0 stm32_ms=13545 rx_frames=303
+I (72764) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (72814) app: UART RX: ack_seq=303 flags=0x01 cmd=0 stm32_ms=13734 rx_frames=304
+I (72944) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (73004) app: UART RX: ack_seq=304 flags=0x01 cmd=0 stm32_ms=13913 rx_frames=305
+I (73134) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (73184) app: UART RX: ack_seq=305 flags=0x01 cmd=0 stm32_ms=14096 rx_frames=306
+I (73314) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (73364) app: Gesture loop: 22 frames in 5036 ms (4.3 fps, wait 5 ms, detect 125 ms, classify 82 ms/5 frames, AI total 159 ms, render 62 ms)
+I (73364) app: UART link: tx=307 tx_err=0 rx=306 crc_err=0 format_err=0 last_ack=305
+I (73374) app: Tracker: measured=11 coast=2 acquired=0 reacquired=0 lost=1
+I (73384) app: UART RX: ack_seq=306 flags=0x01 cmd=0 stm32_ms=14279 rx_frames=307
+I (73524) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (73574) app: UART RX: ack_seq=307 flags=0x01 cmd=0 stm32_ms=14486 rx_frames=308
+I (73704) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (73754) app: UART RX: ack_seq=308 flags=0x01 cmd=0 stm32_ms=14671 rx_frames=309
+I (73894) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (73944) app: UART RX: ack_seq=309 flags=0x01 cmd=0 stm32_ms=14855 rx_frames=310
+I (74074) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (74124) app: UART RX: ack_seq=310 flags=0x01 cmd=0 stm32_ms=15040 rx_frames=311
+I (74264) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (74314) app: UART RX: ack_seq=311 flags=0x01 cmd=0 stm32_ms=15234 rx_frames=312
+I (74444) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (74494) app: UART RX: ack_seq=312 flags=0x01 cmd=0 stm32_ms=15410 rx_frames=313
+I (74634) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (74684) app: UART RX: ack_seq=313 flags=0x01 cmd=0 stm32_ms=15595 rx_frames=314
+I (74814) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (74864) app: UART RX: ack_seq=314 flags=0x01 cmd=0 stm32_ms=15780 rx_frames=315
+I (75004) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (75054) app: UART RX: ack_seq=315 flags=0x01 cmd=0 stm32_ms=15965 rx_frames=316
+I (75184) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (75234) app: UART RX: ack_seq=316 flags=0x01 cmd=0 stm32_ms=16149 rx_frames=317
+I (75364) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (75424) app: UART RX: ack_seq=317 flags=0x01 cmd=0 stm32_ms=16334 rx_frames=318
+I (75554) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (75604) app: UART RX: ack_seq=318 flags=0x01 cmd=0 stm32_ms=16518 rx_frames=319
+I (75734) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (75794) app: UART RX: ack_seq=319 flags=0x01 cmd=0 stm32_ms=16703 rx_frames=320
+I (75924) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (75974) app: UART RX: ack_seq=320 flags=0x01 cmd=0 stm32_ms=16886 rx_frames=321
+I (76104) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (76154) app: UART RX: ack_seq=321 flags=0x01 cmd=0 stm32_ms=17069 rx_frames=322
+I (76284) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (76344) app: UART RX: ack_seq=322 flags=0x01 cmd=0 stm32_ms=17253 rx_frames=323
+I (76474) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (76524) app: UART RX: ack_seq=323 flags=0x01 cmd=0 stm32_ms=17437 rx_frames=324
+I (76654) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (76704) app: UART RX: ack_seq=324 flags=0x01 cmd=0 stm32_ms=17620 rx_frames=325
+I (76834) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (76894) app: UART RX: ack_seq=325 flags=0x01 cmd=0 stm32_ms=17804 rx_frames=326
+I (77024) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (77074) app: UART RX: ack_seq=326 flags=0x01 cmd=0 stm32_ms=17988 rx_frames=327
+I (77204) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (77264) app: UART RX: ack_seq=327 flags=0x01 cmd=0 stm32_ms=18172 rx_frames=328
+I (77394) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (77444) app: UART RX: ack_seq=328 flags=0x01 cmd=0 stm32_ms=18355 rx_frames=329
+I (77574) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (77624) app: UART RX: ack_seq=329 flags=0x01 cmd=0 stm32_ms=18540 rx_frames=330
+I (77764) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (77814) app: UART RX: ack_seq=330 flags=0x01 cmd=0 stm32_ms=18734 rx_frames=331
+I (77944) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (77994) app: UART RX: ack_seq=331 flags=0x01 cmd=0 stm32_ms=18910 rx_frames=332
+I (78124) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (78184) app: UART RX: ack_seq=332 flags=0x01 cmd=0 stm32_ms=19094 rx_frames=333
+I (78314) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (78364) app: UART RX: ack_seq=333 flags=0x01 cmd=0 stm32_ms=19279 rx_frames=334
+I (78494) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (78554) app: Gesture loop: 28 frames in 5169 ms (5.4 fps, wait 5 ms, detect 125 ms, classify 0 ms/0 frames, AI total 126 ms, render 52 ms)
+I (78554) app: UART link: tx=335 tx_err=0 rx=334 crc_err=0 format_err=0 last_ack=333
+I (78564) app: Tracker: measured=0 coast=0 acquired=0 reacquired=0 lost=0
+I (78564) app: UART RX: ack_seq=334 flags=0x01 cmd=0 stm32_ms=19464 rx_frames=335
+I (78704) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (78754) app: UART RX: ack_seq=335 flags=0x01 cmd=0 stm32_ms=19670 rx_frames=336
+I (78894) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (78944) app: UART RX: ack_seq=336 flags=0x01 cmd=0 stm32_ms=19855 rx_frames=337
+I (79074) gesture_service: TRACK raw=0 [] -> SEARCH found=0 measured=0 coast=0 miss=0 box=(0,0 0x0) score=0.00 events=
+I (79124) app: UART RX: ack_seq=337 flags=0x01 cmd=0 stm32_ms=20038 rx_frames=338

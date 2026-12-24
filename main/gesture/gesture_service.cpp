@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <limits>
 #include <list>
@@ -20,19 +21,58 @@
 #include "esp_timer.h"
 #include "hand_detect.hpp"
 #include "hand_gesture_recognition.hpp"
+#include "hand_tracker.h"
 
 namespace {
 
 constexpr char TAG[] = "gesture_service";
+/* 调参开关：1 = 逐帧打印低阈值原始候选和轨迹状态；定版固件 0，仅保留事件/计数日志。 */
+#define HAND_TRACKER_TRACE 0
 
 HandDetect *s_detector = nullptr;
 hand_gesture_recognition::MobileNetV2 *s_classifier = nullptr;
 dl::Model *s_one_verifier = nullptr;
 dl::image::ImagePreprocessor *s_one_verifier_pre = nullptr;
 bool s_initialized = false;
+hand_tracker_t s_tracker;
 
 extern const uint8_t one_verifier_cnn_espdl[] asm("_binary_one_verifier_cnn_espdl_start");
 constexpr float kOneVerifierThreshold = 0.50f;
+
+#if HAND_TRACKER_TRACE
+const char *_tracker_state_name(hand_tracker_state_t state)
+{
+    switch (state) {
+    case HAND_TRACKER_STATE_SEARCH:
+        return "SEARCH";
+    case HAND_TRACKER_STATE_ACQUIRING:
+        return "ACQ";
+    case HAND_TRACKER_STATE_TRACKING:
+        return "TRACK";
+    case HAND_TRACKER_STATE_COASTING:
+        return "COAST";
+    default:
+        return "?";
+    }
+}
+#endif
+
+hand_tracker_detection_t _to_tracker_detection(const dl::detect::result_t &detection,
+                                               uint16_t width, uint16_t height)
+{
+    const int x1 = std::max(0, detection.box[0]);
+    const int y1 = std::max(0, detection.box[1]);
+    const int x2 = std::min(static_cast<int>(width) - 1, detection.box[2]);
+    const int y2 = std::min(static_cast<int>(height) - 1, detection.box[3]);
+    hand_tracker_detection_t out = {};
+
+    out.score = detection.score;
+    out.box_x = static_cast<int16_t>(x1);
+    out.box_y = static_cast<int16_t>(y1);
+    out.box_w = static_cast<int16_t>(std::max(1, x2 - x1 + 1));
+    out.box_h = static_cast<int16_t>(std::max(1, y2 - y1 + 1));
+    return out;
+}
 
 const char *const kGestureNames[] = {
     "one", "two", "three", "four", "five", "like",
@@ -123,8 +163,15 @@ extern "C" esp_err_t gesture_service_init(void)
         return ESP_ERR_NO_MEM;
     }
 
+    /* 让官方 HandDetect 输出较弱的候选；是否起轨/续轨由本地轨迹状态机决定。 */
+    s_detector->set_score_thr(HAND_TRACKER_RAW_SCORE_MIN, 0);
+    hand_tracker_init(&s_tracker);
     s_initialized = true;
-    ESP_LOGI(TAG, "ESP-DL gesture service created (models load lazily on first inference)");
+    ESP_LOGI(TAG,
+             "ESP-DL gesture service created; tracker raw_thr=%.2f acquire=%.2f fast=%.2f keep=%.2f coast=%u frames",
+             HAND_TRACKER_RAW_SCORE_MIN, HAND_TRACKER_ACQUIRE_SCORE,
+             HAND_TRACKER_ACQUIRE_FAST_SCORE, HAND_TRACKER_KEEP_SCORE,
+             (unsigned)HAND_TRACKER_COAST_MAX_FRAMES);
     return ESP_OK;
 }
 
@@ -154,10 +201,7 @@ extern "C" esp_err_t gesture_service_process(const uint16_t *rgb565, uint16_t wi
     const int64_t detect_done_us = esp_timer_get_time();
     result->detect_us = static_cast<uint32_t>(detect_done_us - detect_start_us);
 
-    if (detections.empty()) {
-        return ESP_OK;
-    }
-
+    /* 低阈值候选按分数从高到低整理；后续位置框由轨迹状态机独立决定。 */
     std::vector<dl::detect::result_t> candidates;
     candidates.reserve(detections.size());
     for (const auto &detection : detections) {
@@ -169,23 +213,62 @@ extern "C" esp_err_t gesture_service_process(const uint16_t *rgb565, uint16_t wi
               });
     result->detection_count = static_cast<uint8_t>(std::min<size_t>(candidates.size(), 255));
 
-    const dl::detect::result_t &best = candidates.front();
-    auto set_box = [&](const dl::detect::result_t &detection) {
-        const int x1 = std::max(0, detection.box[0]);
-        const int y1 = std::max(0, detection.box[1]);
-        const int x2 = std::min(static_cast<int>(width) - 1, detection.box[2]);
-        const int y2 = std::min(static_cast<int>(height) - 1, detection.box[3]);
-        result->hand_score = detection.score;
-        result->box_x = static_cast<int16_t>(x1);
-        result->box_y = static_cast<int16_t>(y1);
-        result->box_w = static_cast<int16_t>(std::max(1, x2 - x1 + 1));
-        result->box_h = static_cast<int16_t>(std::max(1, y2 - y1 + 1));
-    };
+    hand_tracker_detection_t tracker_detections[HAND_TRACKER_MAX_DETECTIONS] = {};
+    const size_t tracker_count = std::min<size_t>(candidates.size(), HAND_TRACKER_MAX_DETECTIONS);
+    for (size_t i = 0; i < tracker_count; ++i) {
+        tracker_detections[i] = _to_tracker_detection(candidates[i], width, height);
+    }
+    hand_tracker_output_t tracked;
+    hand_tracker_update(&s_tracker, tracker_detections, tracker_count, &tracked);
 
-    result->hand_found = true;
-    set_box(best);
+#if HAND_TRACKER_TRACE
+    {
+        char raw_text[160] = {0};
+        size_t used = 0;
+        const size_t log_count = std::min<size_t>(candidates.size(), 3);
+        for (size_t i = 0; i < log_count; ++i) {
+            const hand_tracker_detection_t &d = tracker_detections[i];
+            const int written = std::snprintf(raw_text + used, sizeof(raw_text) - used,
+                                              "%s%.2f@(%d,%d %dx%d)", (i == 0) ? "" : " ",
+                                              d.score, d.box_x, d.box_y, d.box_w, d.box_h);
+            if ((written <= 0) || ((size_t)written >= (sizeof(raw_text) - used))) {
+                break;
+            }
+            used += (size_t)written;
+        }
+        ESP_LOGI(TAG,
+                 "TRACK raw=%lu [%s] -> %s found=%d measured=%d coast=%d miss=%u "
+                 "box=(%d,%d %dx%d) score=%.2f events=%s%s%s%s",
+                 (unsigned long)candidates.size(), raw_text,
+                 _tracker_state_name(tracked.state), tracked.hand_found ? 1 : 0,
+                 tracked.measured ? 1 : 0, tracked.coasting ? 1 : 0,
+                 (unsigned)tracked.misses, tracked.box_x, tracked.box_y,
+                 tracked.box_w, tracked.box_h, tracked.hand_score,
+                 tracked.acquired ? "A" : "", tracked.reacquired ? "R" : "",
+                 tracked.coast_started ? "C" : "", tracked.lost ? "L" : "");
+    }
+#endif
 
-    if (!classify) {
+    result->hand_found = tracked.hand_found;
+    result->hand_measured = tracked.measured;
+    result->hand_coasting = tracked.coasting;
+    result->hand_acquired = tracked.acquired;
+    result->hand_reacquired = tracked.reacquired;
+    result->coast_started = tracked.coast_started;
+    result->hand_lost = tracked.lost;
+    result->missed_frames = tracked.misses;
+    if (!tracked.hand_found) {
+        return ESP_OK;
+    }
+
+    result->box_x = tracked.box_x;
+    result->box_y = tracked.box_y;
+    result->box_w = tracked.box_w;
+    result->box_h = tracked.box_h;
+    result->hand_score = tracked.hand_score;
+
+    /* COAST 帧没有新的实测框，不执行手势分类，也不产生新的 GESTURE_VALID。 */
+    if (!tracked.measured || !classify) {
         return ESP_OK;
     }
 
@@ -204,8 +287,33 @@ extern "C" esp_err_t gesture_service_process(const uint16_t *rgb565, uint16_t wi
     constexpr size_t kMaxClassifiedDetections = 3;
     constexpr float kMinValidGestureScore = 0.50f;
 
-    for (size_t i = 0; (i < candidates.size()) && (i < kMaxClassifiedDetections); ++i) {
-        const dl::detect::result_t &candidate = candidates[i];
+    /* 以轨迹状态机选中的位置框为主分类对象；只把其他原始候选当标签兜底。
+     * 不管标签最终来自哪个候选，result 的位置框始终保留轨迹输出，绝不改选。 */
+    dl::detect::result_t tracked_detection = {};
+    tracked_detection.category = 0;
+    tracked_detection.score = tracked.hand_score;
+    tracked_detection.box = {
+        tracked.box_x, tracked.box_y,
+        tracked.box_x + tracked.box_w - 1,
+        tracked.box_y + tracked.box_h - 1,
+    };
+    std::vector<dl::detect::result_t> classify_candidates;
+    classify_candidates.reserve(kMaxClassifiedDetections);
+    classify_candidates.push_back(tracked_detection);
+    for (const auto &candidate : candidates) {
+        if (classify_candidates.size() >= kMaxClassifiedDetections) {
+            break;
+        }
+        const hand_tracker_detection_t clipped = _to_tracker_detection(candidate, width, height);
+        if ((clipped.box_x == tracked.box_x) && (clipped.box_y == tracked.box_y) &&
+            (clipped.box_w == tracked.box_w) && (clipped.box_h == tracked.box_h)) {
+            continue;
+        }
+        classify_candidates.push_back(candidate);
+    }
+
+    for (size_t i = 0; (i < classify_candidates.size()) && (i < kMaxClassifiedDetections); ++i) {
+        const dl::detect::result_t &candidate = classify_candidates[i];
         const std::vector<int> crop_area = {
             candidate.box[0], candidate.box[1], candidate.box[2], candidate.box[3],
         };
@@ -263,14 +371,13 @@ extern "C" esp_err_t gesture_service_process(const uint16_t *rgb565, uint16_t wi
         (chosen->classification.score < kMinValidGestureScore);
     if (need_one_verifier && (s_one_verifier != nullptr) && (s_one_verifier_pre != nullptr)) {
         const dl::detect::result_t &verify_detection =
-            (chosen != nullptr) ? chosen->detection : candidates.front();
+            (chosen != nullptr) ? chosen->detection : tracked_detection;
         const int64_t verifier_start_us = esp_timer_get_time();
         const float one_probability = run_one_verifier(img, verify_detection);
         const int64_t verifier_done_us = esp_timer_get_time();
         result->verifier_us = static_cast<uint32_t>(verifier_done_us - verifier_start_us);
         result->verifier_one_score = one_probability;
         if (one_probability >= kOneVerifierThreshold) {
-            set_box(verify_detection);
             set_gesture_name(result, "one", one_probability);
             result->verifier_used = true;
             return ESP_OK;
@@ -281,7 +388,6 @@ extern "C" esp_err_t gesture_service_process(const uint16_t *rgb565, uint16_t wi
         set_gesture_name(result, "unknown", 0.0f);
         return ESP_OK;
     }
-    set_box(chosen->detection);
     set_gesture_name(result, chosen->classification.cat_name, chosen->classification.score);
     return ESP_OK;
 }

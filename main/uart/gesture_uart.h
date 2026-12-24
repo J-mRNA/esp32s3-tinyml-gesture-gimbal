@@ -42,10 +42,14 @@ extern "C" {
 #define GESTURE_UART_TRACKING_FRAME_LEN 36u
 #define GESTURE_UART_LINK_FRAME_LEN     12u
 
+/** HAND_VALID=1：本帧有可用于云台的位置（实测，或 HAND_COASTING=1 的短时保持）。 */
 #define GESTURE_UART_FLAG_HAND_VALID      (1u << 0)
+/** GESTURE_VALID=1：仅有新的实测框分类结果，且是有效手势类、置信度 >= 50%。 */
 #define GESTURE_UART_FLAG_GESTURE_VALID   (1u << 1)
 #define GESTURE_UART_FLAG_VERIFIER_USED   (1u << 2)
 #define GESTURE_UART_FLAG_HAND_CENTERED   (1u << 3) /**< |offset| <= 50 permille。 */
+/** HAND_COASTING=1：位置是最后一次实测框的短时保持值，不是本帧新检测。 */
+#define GESTURE_UART_FLAG_HAND_COASTING   (1u << 4)
 
 #define GESTURE_UART_LINK_READY           (1u << 0)
 #define GESTURE_UART_LINK_TRACKING_ENABLE (1u << 1)
@@ -55,14 +59,14 @@ typedef struct {
     uint8_t flags;               /**< GESTURE_UART_FLAG_*。 */
     uint8_t gesture_id;          /**< 0..10 官方类别序号；无手为 0xFF。 */
     uint8_t gesture_confidence;  /**< 0..100（百分比）。 */
-    uint8_t hand_score;          /**< 0..100（手部检测置信度百分比）。 */
+    uint8_t hand_score;          /**< 0..100；COASTING 时为最后匹配到的实测置信度。 */
     uint16_t seq;                /**< 上行结果序号，由 build 调用方填写。 */
     uint16_t center_x;           /**< 手部框中心 x，像素。 */
     uint16_t center_y;           /**< 手部框中心 y，像素。 */
     int16_t offset_x_permille;   /**< (center_x-target_x)/target_x*1000，右偏为正。 */
     int16_t offset_y_permille;   /**< (center_y-target_y)/target_y*1000，下偏为正。 */
-    uint16_t box_w;              /**< 手部框宽，像素。 */
-    uint16_t box_h;              /**< 手部框高，像素。 */
+    uint16_t box_w;              /**< 跟踪框宽，像素；COASTING 时为最后实测框。 */
+    uint16_t box_h;              /**< 跟踪框高，像素；COASTING 时为最后实测框。 */
     uint16_t frame_w;            /**< 图像宽，通常 320。 */
     uint16_t frame_h;            /**< 图像高，通常 240。 */
     uint16_t target_x;           /**< 画面中心 x，通常 160。 */

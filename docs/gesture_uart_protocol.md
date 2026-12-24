@@ -1,8 +1,8 @@
 # ESP32-S3 → STM32F103 手势跟踪 UART 协议说明
 
-版本：`1.0`（固件协议 `VER=0x01`）  
+版本：`1.0`（固件协议 `VER=0x01`；2026-12-24 兼容扩展 `FLAGS.bit4=HAND_COASTING`，帧长/版本不变）
 日期：2026-12-24  
-适用固件：`AI ESP32` 最终版（官方 ESP-DL 手势分类 + 自训练 one 校验 + UART 跟踪输出）
+适用固件：`AI ESP32` 最终版（官方 ESP-DL 手势分类 + 自训练 one 校验 + 双阈值手部轨迹/COAST + UART 跟踪输出）
 
 ## 1. 作用与边界
 
@@ -65,14 +65,14 @@ STM32F103 负责：
 | 4 | 1 | FLAGS | uint8 | 见 3.2 |
 | 5 | 1 | GESTURE_ID | uint8 | 手势编号，无手势/无手为 `0xFF` |
 | 6 | 1 | GESTURE_CONF | uint8 | 手势置信度百分比 `0~100` |
-| 7 | 1 | HAND_SCORE | uint8 | 手部检测分数百分比 `0~100` |
+| 7 | 1 | HAND_SCORE | uint8 | 手部检测分数百分比 `0~100`；`HAND_COASTING=1` 时为最后一次匹配到的实测分数 |
 | 8 | 2 | SEQ | uint16 LE | 跟踪结果序号，每发一帧加 1（回绕） |
-| 10 | 2 | CENTER_X | uint16 LE | 手部框中心 x，像素 |
-| 12 | 2 | CENTER_Y | uint16 LE | 手部框中心 y，像素 |
+| 10 | 2 | CENTER_X | uint16 LE | 跟踪框中心 x，像素；`HAND_COASTING=1` 时为最后实测框中心 |
+| 12 | 2 | CENTER_Y | uint16 LE | 跟踪框中心 y，像素；`HAND_COASTING=1` 时为最后实测框中心 |
 | 14 | 2 | OFFSET_X | int16 LE | 归一化水平偏差（‰），右偏为正 |
 | 16 | 2 | OFFSET_Y | int16 LE | 归一化垂直偏差（‰），下偏为正 |
-| 18 | 2 | BOX_W | uint16 LE | 手部框宽，像素 |
-| 20 | 2 | BOX_H | uint16 LE | 手部框高，像素 |
+| 18 | 2 | BOX_W | uint16 LE | 跟踪框宽，像素；`HAND_COASTING=1` 时为最后实测框宽 |
+| 20 | 2 | BOX_H | uint16 LE | 跟踪框高，像素；`HAND_COASTING=1` 时为最后实测框高 |
 | 22 | 2 | FRAME_W | uint16 LE | 图像宽，当前 320 |
 | 24 | 2 | FRAME_H | uint16 LE | 图像高，当前 240 |
 | 26 | 2 | TARGET_X | uint16 LE | 目标中心 x，当前 160 |
@@ -86,11 +86,19 @@ STM32F103 负责：
 
 | 位 | 名称 | 含义 |
 |---:|---|---|
-| bit0 | `HAND_VALID` | 本帧检测到手；否则中心/框/偏差无效，应视为未检测到手 |
-| bit1 | `GESTURE_VALID` | 当前手势是有效命令类（非 `no_gesture/no_hand/unknown`），且手势置信度 ≥ 50% |
-| bit2 | `VERIFIER_USED` | 当前 `one` 结果由自训练 INT8 校验模型兜底命中 |
+| bit0 | `HAND_VALID` | 本帧有可用于云台的跟踪位置（实测，或 `HAND_COASTING=1` 的短时保持）；为 0 时中心/框/偏差无效，应视为未检测到手 |
+| bit1 | `GESTURE_VALID` | **本帧有新的实测框**、分类为有效命令类（非 `no_gesture/no_hand/unknown`），且分类置信度 ≥ 50%；COAST 帧恒为 0 |
+| bit2 | `VERIFIER_USED` | 当前实测 `one` 结果由自训练 INT8 校验模型兜底命中；COAST 帧为 0 |
 | bit3 | `HAND_CENTERED` | `|OFFSET_X| ≤ 50‰` 且 `|OFFSET_Y| ≤ 50‰`（约画面宽高各 ±5% 死区） |
-| bit4~7 | 保留 | 发送为 0，接收方忽略 |
+| bit4 | `HAND_COASTING` | 本帧没有匹配到新的手部检测，位置框/偏差/`HAND_SCORE` 是最后一次实测值的短时保持（COAST）；`HAND_VALID=1` |
+| bit5~7 | 保留 | 发送为 0，接收方忽略 |
+
+**跟踪连续性扩展（2026-12-24）**：ESP32 手部检测器原始阈值降到 `0.15`，本地轨迹状态机做双门限：
+
+- 实测持续命中：`HAND_VALID=1, HAND_COASTING=0`，位置/手势正常更新；
+- 锁定后连续最多 2 帧无匹配：`HAND_VALID=1, HAND_COASTING=1, GESTURE_VALID=0`，保持最后一次实测框，供云台继续平滑跟踪；
+- 连续漏检超过 2 帧（5.4 fps 下约 0.55 s 后）：`HAND_VALID=0`，STM32 冻结按现有无手策略处理；
+- 因此 `HAND_VALID=1` 表示“位置可用于控制”，不再等价于“本帧刚检到原始框”；需要区分实测/保持时看 bit4。只做云台位置环的接收方仍可只用 `HAND_VALID`，旧接收方忽略 bit4 也向后兼容；手势命令触发必须用 `GESTURE_VALID=1`，COAST 帧不会重复触发命令。
 
 ### 3.3 手势编号 `GESTURE_ID`
 
@@ -109,7 +117,7 @@ STM32F103 负责：
 | 10 | `no_hand` | 无效 |
 | 255 (`0xFF`) | 无 | 无手/未知/无效；以 `FLAGS.GESTURE_VALID` 为准 |
 
-STM32 只应以 `GESTURE_VALID=1` 的 `GESTURE_ID` 触发离散模式；跟踪位置只看 `HAND_VALID`，不要求当前手势是某个数字。
+STM32 只应以 `GESTURE_VALID=1` 的 `GESTURE_ID` 触发离散模式；跟踪位置只看 `HAND_VALID`，不要求当前手势是某个数字。COAST 帧的 `GESTURE_ID/GESTURE_CONF` 保留最后一次分类信息，但 `GESTURE_VALID=0, VERIFIER_USED=0`，不能作为新的手势命令。
 
 ### 3.4 坐标与误差定义
 
@@ -129,7 +137,8 @@ OFFSET_Y = clamp((CENTER_Y - TARGET_Y) * 1000 / TARGET_Y, -1000, +1000)
 - `OFFSET_Y > 0`：手在目标中心**下方**；`OFFSET_Y < 0` 在上方；
 - `±1000‰` 对应画面边缘；`0` 表示居中；
 - 整数除法向零截断。`target_x/y` 固定为画面中心，当前高 320×240。
-- 无手帧：`FLAGS=0`、`GESTURE_ID=0xFF`、`CENTER_X/Y=0`、`OFFSET_X/Y=0`、`BOX_W/H=0`。STM32 必须按 `HAND_VALID=0` 处理，不能把 `OFFSET=0` 当成已居中。
+- 无手帧（COAST 保持期满后）：`FLAGS=0`、`GESTURE_ID=0xFF`、`CENTER_X/Y=0`、`OFFSET_X/Y=0`、`BOX_W/H=0`。STM32 必须按 `HAND_VALID=0` 处理，不能把 `OFFSET=0` 当成已居中。
+- COAST 保持帧的 `CENTER/OFFSET/BOX` 仍为最后实测框的非零值，`HAND_SCORE` 为最后实测分数；不代表新检测或新分类。
 
 STM32 可将误差转为浮点：
 
@@ -239,9 +248,11 @@ A5 5A 01 10 04 02 2A 00 DC 05 BE 5C
   2. 凑齐 36 字节后，用小端读取偏移 34~35 的 CRC，对偏移 2~33 计算 CRC，必须等于 `0x29B1` 校验算法；
   3. CRC 错/版本错时丢弃当前首字节并重新找 `A5 5A`，不要整段清空；
   4. 校验成功后读 `FLAGS`、`SEQ`、`CENTER_X/Y`、`OFFSET_X/Y` 等，写入“最新结果”邮箱；主控制任务只读邮箱，避免解析与 PID 争用数据；
-  5. 无手 `HAND_VALID=0` 时应清零连续有效计数，并按舵机策略保持/停止；建议超过 2~3 个帧周期或约 500~800 ms 没收到有效手部就停止跟踪（以实测帧率为准）。
+  5. **短时漏检由 ESP32 的 COAST 承接**：`HAND_VALID=1, HAND_COASTING=1` 是最后实测框的短时保持值，控制环可继续按 HAND_VALID 走正常 PD，不要当成无手冻结；`HAND_COASTING` 的框是保持值，不用于触发新的手势命令。
+  6. 仅当 `HAND_VALID=0` 或整帧年龄超过约 800 ms 时冻结输出；恢复后的首帧应将微分历史对齐到当前误差（令 dex=dey=0），只输出比例项，下一拍再恢复 D，避免重获/启动时 D 项突跳。
 - `SEQ` 用于丢帧/乱序监测：允许周期性丢帧，不要因单次丢帧停机；若整帧流停止，应用自己的 watchdog。
-- 手势命令只在 `HAND_VALID && GESTURE_VALID` 时执行；`no_gesture/no_hand` 和低置信度不动作。位置跟踪使用 `HAND_VALID`，与手势类别解耦。
+- 手势命令只在 `HAND_VALID && GESTURE_VALID` 时执行；`no_gesture/no_hand` 和低置信度不动作。位置跟踪使用 `HAND_VALID`（含 COAST），与手势类别解耦：握拳可能被分类为 `no_gesture`，只要 `HAND_VALID=1` 云台仍应跟踪其位置。
+- STM32 参考实现 `AI STM32/test/Core/Src/Track.c` 已同步：COAST 不冻结、短时/断链后重新捕获的首帧 `_rearm_derivative` 仅走 P；`Track.c` 的 800 ms 链接超时仍保留作最后安全兜底。
 
 ### 5.2 HAL 串口初始化要点
 
@@ -288,7 +299,7 @@ HAL_UART_Transmit_DMA(&huart2, tx, sizeof(tx));
 
 ## 6. 本轮 ESP32 侧验证点
 
-- **当前状态**：UART 版本固件编译通过（无新增编译警告）；最后烧录时 Windows 已不再枚举 CH343/COM3，故尚未完成本版实机烧录和波形捕获，需板子重新连接后补做。
+- **当前状态**：2026-12-24 UART + 界面 + 手部轨迹增强固件均已编译并实机烧录，esptool 回读校验通过；ESP32 端跟踪行为、STM32 端 `Track.c` 逻辑和两端编译均验证。ESP32/STM32 双向链路、`UART TX tracking` 与 STM32 ACK 已实测；表头 `HAND_COASTING` 帧的实际无线/波形抓包、以及打开菜单 Track 后舵机的机械跟随体感仍应由真机实测确认。
 - 固件编译通过；UART 初始化日志应出现 `UART1 115200 8N1 TX=GPIO1 RX=GPIO2`。
 - 第一帧跟踪发送日志应出现 `UART TX tracking: flags=... center=(...) offset=(...)permille target=(160,120)`。
 - 每 5 秒统计应出现 `UART link: tx=... tx_err=... rx=... crc_err=... format_err=... last_ack=...`。

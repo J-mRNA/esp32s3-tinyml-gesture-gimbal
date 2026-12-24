@@ -179,6 +179,7 @@ void app_main(void)
     bool ai_first_inference_done = false;
     bool last_gesture_valid = false;
     bool last_hand_present = false;
+    uint8_t last_hand_misses = 0;
     char last_gesture_name[GESTURE_SERVICE_NAME_MAX] = "no_hand";
     float last_gesture_score = 0.0f;
     int last_gesture_id = -1;
@@ -193,6 +194,11 @@ void app_main(void)
     uint64_t classify_us_total = 0;
     uint32_t uart_tx_count = 0;
     uint32_t uart_tx_errors = 0;
+    uint32_t track_measured_frames = 0;
+    uint32_t track_coast_frames = 0;
+    uint32_t track_acquired_count = 0;
+    uint32_t track_reacquired_count = 0;
+    uint32_t track_lost_count = 0;
     uint32_t last_heartbeat_ms = 0;
     int64_t rate_window_start_us = esp_timer_get_time();
 
@@ -266,6 +272,21 @@ void app_main(void)
                     const int64_t ai_done_us = esp_timer_get_time();
 
                     if (ai_err == ESP_OK) {
+                        if (ai_result.hand_found && ai_result.hand_measured) {
+                            track_measured_frames++;
+                        } else if (ai_result.hand_found && ai_result.hand_coasting) {
+                            track_coast_frames++;
+                        }
+                        if (ai_result.hand_acquired) {
+                            track_acquired_count++;
+                        }
+                        if (ai_result.hand_reacquired) {
+                            track_reacquired_count++;
+                        }
+                        if (ai_result.hand_lost) {
+                            track_lost_count++;
+                        }
+
                         if (ai_result.hand_found) {
                             if (ai_result.classified) {
                                 strncpy(last_gesture_name, ai_result.gesture_name,
@@ -292,15 +313,34 @@ void app_main(void)
                                          (unsigned long)ai_result.verifier_us / 1000UL);
                             }
                             if (!last_hand_present) {
-                                ESP_LOGI(TAG, "Hand detected: box=(%d,%d %dx%d), score=%.2f, dets=%u",
+                                ESP_LOGI(TAG,
+                                         "Hand detected: box=(%d,%d %dx%d), score=%.2f, dets=%u",
                                          (int)ai_result.box_x, (int)ai_result.box_y,
                                          (int)ai_result.box_w, (int)ai_result.box_h,
                                          ai_result.hand_score,
                                          (unsigned)ai_result.detection_count);
+                            } else if (ai_result.hand_reacquired) {
+                                ESP_LOGI(TAG,
+                                         "Hand reacquired: box=(%d,%d %dx%d), score=%.2f, "
+                                         "after %u coast frames",
+                                         (int)ai_result.box_x, (int)ai_result.box_y,
+                                         (int)ai_result.box_w, (int)ai_result.box_h,
+                                         ai_result.hand_score,
+                                         (unsigned)last_hand_misses);
+                            }
+                            if (ai_result.coast_started) {
+                                ESP_LOGI(TAG,
+                                         "Hand coasting: hold box=(%d,%d %dx%d), score=%.2f, "
+                                         "miss=%u (latest raw dets=%u)",
+                                         (int)ai_result.box_x, (int)ai_result.box_y,
+                                         (int)ai_result.box_w, (int)ai_result.box_h,
+                                         ai_result.hand_score,
+                                         (unsigned)ai_result.missed_frames,
+                                         (unsigned)ai_result.detection_count);
                             }
                         } else {
                             if (last_hand_present) {
-                                ESP_LOGI(TAG, "Hand lost");
+                                ESP_LOGI(TAG, "Hand lost (tracker coast expired)");
                             }
                             last_gesture_valid = false;
                             last_gesture_score = 0.0f;
@@ -310,6 +350,7 @@ void app_main(void)
                             last_gesture_name[sizeof(last_gesture_name) - 1u] = '\0';
                         }
                         last_hand_present = ai_result.hand_found;
+                        last_hand_misses = ai_result.missed_frames;
 
                         ui_gesture.hand_found = ai_result.hand_found;
                         ui_gesture.box_x = ai_result.box_x;
@@ -345,14 +386,19 @@ void app_main(void)
                                     (uint16_t)(ai_result.box_y + (ai_result.box_h / 2));
                                 const int16_t offset_x = _offset_permille(cx, tx.target_x);
                                 const int16_t offset_y = _offset_permille(cy, tx.target_y);
+                                const bool measured =
+                                    ai_result.hand_measured && !ai_result.hand_coasting;
                                 const bool gesture_valid =
-                                    (last_gesture_id >= 0) && (last_gesture_id != 7) &&
+                                    measured && (last_gesture_id >= 0) && (last_gesture_id != 7) &&
                                     (last_gesture_id != 10) && (last_gesture_score >= 0.50f);
                                 uint8_t flags = GESTURE_UART_FLAG_HAND_VALID;
+                                if (ai_result.hand_coasting) {
+                                    flags |= GESTURE_UART_FLAG_HAND_COASTING;
+                                }
                                 if (gesture_valid) {
                                     flags |= GESTURE_UART_FLAG_GESTURE_VALID;
                                 }
-                                if (last_gesture_verifier_used) {
+                                if (measured && last_gesture_verifier_used) {
                                     flags |= GESTURE_UART_FLAG_VERIFIER_USED;
                                 }
                                 if ((offset_x >= -50) && (offset_x <= 50) &&
@@ -377,6 +423,25 @@ void app_main(void)
                             esp_err_t tx_err = gesture_uart_send_tracking(&tx);
                             if (tx_err == ESP_OK) {
                                 uart_tx_count++;
+                                if (ai_result.hand_coasting && ai_result.coast_started) {
+                                    ESP_LOGI(TAG,
+                                             "UART TX coast: flags=0x%02X center=(%u,%u) "
+                                             "offset=(%d,%d)permille gesture_id=0x%02X",
+                                             (unsigned)tx.flags, (unsigned)tx.center_x,
+                                             (unsigned)tx.center_y,
+                                             (int)tx.offset_x_permille,
+                                             (int)tx.offset_y_permille,
+                                             (unsigned)tx.gesture_id);
+                                } else if (ai_result.hand_reacquired) {
+                                    ESP_LOGI(TAG,
+                                             "UART TX reacquired: flags=0x%02X center=(%u,%u) "
+                                             "offset=(%d,%d)permille score=%u",
+                                             (unsigned)tx.flags, (unsigned)tx.center_x,
+                                             (unsigned)tx.center_y,
+                                             (int)tx.offset_x_permille,
+                                             (int)tx.offset_y_permille,
+                                             (unsigned)tx.hand_score);
+                                }
                                 if (!uart_first_tx_logged) {
                                     ESP_LOGI(TAG,
                                              "UART TX tracking: flags=0x%02X center=(%u,%u) "
@@ -449,6 +514,14 @@ void app_main(void)
                                  (unsigned long)link_status.format_errors,
                                  (unsigned)link_status.ack_seq);
                     }
+                    ESP_LOGI(TAG,
+                             "Tracker: measured=%lu coast=%lu acquired=%lu "
+                             "reacquired=%lu lost=%lu",
+                             (unsigned long)track_measured_frames,
+                             (unsigned long)track_coast_frames,
+                             (unsigned long)track_acquired_count,
+                             (unsigned long)track_reacquired_count,
+                             (unsigned long)track_lost_count);
                     frame_count = 0;
                     acquire_us_total = 0;
                     render_us_total = 0;
@@ -456,6 +529,11 @@ void app_main(void)
                     detect_us_total = 0;
                     classify_us_total = 0;
                     classify_count = 0;
+                    track_measured_frames = 0;
+                    track_coast_frames = 0;
+                    track_acquired_count = 0;
+                    track_reacquired_count = 0;
+                    track_lost_count = 0;
                     rate_window_start_us = esp_timer_get_time();
                 }
                 continue;

@@ -1,0 +1,305 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x1700
+load:0x403c8700,len:0xec0
+load:0x403cb700,len:0x31c0
+entry 0x403c894c
+I (25) boot: ESP-IDF v5.5.2 2nd stage bootloader
+I (25) boot: compile time Dec 23 2026 19:30:51
+I (25) boot: Multicore bootloader
+I (25) boot: chip revision: v0.2
+I (28) boot: efuse block revision: v1.3
+I (31) qio_mode: Enabling default flash chip QIO
+I (36) boot.esp32s3: Boot SPI Speed : 80MHz
+I (40) boot.esp32s3: SPI Mode       : QIO
+I (43) boot.esp32s3: SPI Flash Size : 16MB
+I (47) boot: Enabling RNG early entropy source...
+I (52) boot: Partition Table:
+I (54) boot: ## Label            Usage          Type ST Offset   Length
+I (61) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (67) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (74) boot:  2 factory          factory app      00 00 00010000 00a00000
+I (80) boot: End of partition table
+I (84) esp_image: segment 0: paddr=00010020 vaddr=3c1b0020 size=198d88h (1674632) map
+I (339) esp_image: segment 1: paddr=001a8db0 vaddr=3fc9c600 size=05a28h ( 23080) load
+I (344) esp_image: segment 2: paddr=001ae7e0 vaddr=40378000 size=01838h (  6200) load
+I (345) esp_image: segment 3: paddr=001b0020 vaddr=42000020 size=1abdcch (1752524) map
+I (611) esp_image: segment 4: paddr=0035bdf4 vaddr=40379838 size=12d50h ( 77136) load
+I (626) esp_image: segment 5: paddr=0036eb4c vaddr=50000000 size=00020h (    32) load
+I (634) boot: Loaded app from partition at offset 0x10000
+I (635) boot: Disabling RNG early entropy source...
+I (645) octal_psram: vendor id    : 0x0d (AP)
+I (645) octal_psram: dev id       : 0x02 (generation 3)
+I (645) octal_psram: density      : 0x03 (64 Mbit)
+I (647) octal_psram: good-die     : 0x01 (Pass)
+I (652) octal_psram: Latency      : 0x01 (Fixed)
+I (656) octal_psram: VCC          : 0x01 (3V)
+I (660) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (665) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (670) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (674) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (679) octal_psram: DriveStrength: 0x00 (1/1)
+I (684) MSPI Timing: Enter psram timing tuning
+I (688) esp_psram: Found 8MB PSRAM device
+I (692) esp_psram: Speed: 80MHz
+I (792) mmu_psram: Read only data copied and mapped to SPIRAM
+I (909) mmu_psram: Instructions copied and mapped to SPIRAM
+I (910) cpu_start: Multicore app
+I (1077) esp_psram: SPI SRAM memory test OK
+I (1085) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1085) cpu_start: Pro cpu start user code
+I (1086) cpu_start: cpu freq: 240000000 Hz
+I (1088) app_init: Application information:
+I (1092) app_init: Project name:     LVGL
+I (1095) app_init: App version:      1
+I (1099) app_init: Compile time:     Dec 23 2026 19:30:33
+I (1104) app_init: ELF file SHA256:  8cc0e27f5...
+I (1108) app_init: ESP-IDF:          v5.5.2
+I (1112) efuse_init: Min chip rev:     v0.0
+I (1116) efuse_init: Max chip rev:     v0.99
+I (1120) efuse_init: Chip rev:         v0.2
+I (1124) heap_init: Initializing. RAM available for dynamic allocation:
+I (1131) heap_init: At 3FCB6980 len 00032D90 (203 KiB): RAM
+I (1136) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1141) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (1147) esp_psram: Adding pool of 4800K of PSRAM memory to heap allocator
+I (1153) esp_psram: Adding pool of 28K of PSRAM memory gap generated due to end address alignment of drom to the heap allocator
+I (1164) spi_flash: detected chip: boya
+I (1168) spi_flash: flash io: qio
+I (1171) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1177) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1184) main_task: Started on CPU0
+I (1194) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1194) main_task: Calling app_main()
+I (1194) ili9488: Configuring for RGB color order
+I (1204) ili9488: new ili9488 panel @0x3fceadbc
+I (1204) ili9488: Setting GPIO:19 to 0
+I (1224) ili9488: Setting GPIO:19 to 1
+I (1234) ili9488: Initializing ILI9488
+I (1434) ili9488: Initialization complete
+I (1534) lcd_driver: LCD initialization complete
+I (1564) gesture_uart: UART1 115200 8N1 TX=GPIO1 RX=GPIO2
+I (1564) app: After display init / before camera: internal free=183923 B, largest=126976 B; PSRAM free=4937000 B
+I (1574) s3 ll_cam: DMA Channel=1
+I (1574) cam_hal: cam init ok
+I (1574) sccb-ng: pin_sda 4 pin_scl 5
+I (1584) sccb-ng: sccb_i2c_port=1
+I (1594) ov3640: Mismatch PID=0x3660
+I (1594) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (1594) camera: Detected OV3660 camera
+I (1594) camera: Detected camera at address=0x3c
+I (1904) cam_hal: PSRAM DMA mode disabled
+I (1904) s3 ll_cam: node_size: 3840, nodes_per_line: 1, lines_per_node: 6
+I (1904) s3 ll_cam: dma_half_buffer_min:  3840, dma_half_buffer: 15360, lines_per_half_buffer: 24, dma_buffer_size: 30720
+I (1904) cam_hal: buffer_size: 30720, half_buffer_size: 15360, node_buffer_size: 3840, node_cnt: 8, total_cnt: 10
+I (1914) cam_hal: Allocating 153600 Byte frame buffer in PSRAM
+I (1924) cam_hal: Allocating 153600 Byte frame buffer in PSRAM
+I (1934) cam_hal: cam config ok
+I (1944) ov3660: Calculated VCO: 160000000 Hz, PLLCLK: 80000000 Hz, SYSCLK: 20000000 Hz, PCLK: 10000000 Hz
+I (1964) camera_service: Camera PID=0x3660, QVGA RGB565, XCLK=20000000 Hz, PSRAM frame buffer
+I (1974) app: After camera init / before gesture_service: internal free=147751 B, largest=94208 B; PSRAM free=4628532 B
+W (1974) FbsLoader: CONFIG_SPIRAM_RODATA or CONFIG_SPIRAM_XIP_FROM_PSRAM option is on, fbs model is copied to PSRAM.
+W (2054) dl::Model: minimize() will delete unused inference variables, breaking model testing/debugging.
+W (2064) FbsLoader: There is only one model in the flatbuffers, ignore the input model name!
+W (2064) FbsLoader: CONFIG_SPIRAM_RODATA or CONFIG_SPIRAM_XIP_FROM_PSRAM option is on, fbs model is copied to PSRAM.
+W (2074) FbsLoader: The address of fbs model in flash is not aligned with 16 bytes.
+I (2104) gesture_service: ESP-DL gesture service created; tracker raw_thr=0.15 acquire=0.22 fast=0.45 keep=0.15 coast=2 frames
+I (2104) app: After gesture_service init: internal free=123275 B, largest=43008 B; PSRAM free=3871568 B
+I (2324) app: First camera frame received: 320x240 RGB565
+W (2324) FbsLoader: CONFIG_SPIRAM_RODATA or CONFIG_SPIRAM_XIP_FROM_PSRAM option is on, fbs model is copied to PSRAM.
+W (2494) dl::Model: minimize() will delete unused inference variables, breaking model testing/debugging.
+I (2624) app: UART TX tracking: flags=0x00 center=(0,0) offset=(0,0)permille target=(160,120) gesture_id=0xFF conf=0 hand=0
+I (2624) app: First AI inference: hand=0, detect=301 ms, classify=0 ms, total=301 ms
+I (2624) app: After first AI inference: internal free=100815 B, largest=31744 B; PSRAM free=3455144 B
+I (2754) app: UART RX: ack_seq=0 flags=0x01 cmd=0 stm32_ms=24949 rx_frames=1
+I (2934) app: UART RX: ack_seq=1 flags=0x01 cmd=0 stm32_ms=25189 rx_frames=2
+I (3114) app: UART RX: ack_seq=2 flags=0x01 cmd=0 stm32_ms=25373 rx_frames=3
+I (3304) app: UART RX: ack_seq=3 flags=0x01 cmd=0 stm32_ms=25558 rx_frames=4
+I (3484) app: UART RX: ack_seq=4 flags=0x01 cmd=0 stm32_ms=25742 rx_frames=5
+I (3674) app: UART RX: ack_seq=5 flags=0x01 cmd=0 stm32_ms=25924 rx_frames=6
+I (3854) app: UART RX: ack_seq=6 flags=0x01 cmd=0 stm32_ms=26107 rx_frames=7
+I (4034) app: UART RX: ack_seq=7 flags=0x01 cmd=0 stm32_ms=26306 rx_frames=8
+I (4214) app: UART RX: ack_seq=8 flags=0x01 cmd=0 stm32_ms=26473 rx_frames=9
+I (4404) app: UART RX: ack_seq=9 flags=0x01 cmd=0 stm32_ms=26657 rx_frames=10
+I (4584) app: UART RX: ack_seq=10 flags=0x01 cmd=0 stm32_ms=26840 rx_frames=11
+I (4764) app: UART RX: ack_seq=11 flags=0x01 cmd=0 stm32_ms=27024 rx_frames=12
+I (4954) app: UART RX: ack_seq=12 flags=0x01 cmd=0 stm32_ms=27208 rx_frames=13
+I (5134) app: UART RX: ack_seq=13 flags=0x01 cmd=0 stm32_ms=27392 rx_frames=14
+I (5324) app: UART RX: ack_seq=14 flags=0x01 cmd=0 stm32_ms=27577 rx_frames=15
+I (5504) app: UART RX: ack_seq=15 flags=0x01 cmd=0 stm32_ms=27761 rx_frames=16
+I (5694) app: UART RX: ack_seq=16 flags=0x01 cmd=0 stm32_ms=27949 rx_frames=17
+I (5874) app: UART RX: ack_seq=17 flags=0x01 cmd=0 stm32_ms=28130 rx_frames=18
+I (6064) app: UART RX: ack_seq=18 flags=0x01 cmd=0 stm32_ms=28315 rx_frames=19
+I (6244) app: Gesture loop: 20 frames in 5046 ms (3.9 fps, wait 15 ms, detect 134 ms, classify 0 ms/0 frames, AI total 134 ms, render 55 ms)
+I (6244) app: UART link: tx=20 tx_err=0 rx=19 crc_err=0 format_err=0 last_ack=18
+I (6254) app: Tracker: measured=0 coast=0 acquired=0 reacquired=0 lost=0
+I (6264) app: UART RX: ack_seq=19 flags=0x01 cmd=0 stm32_ms=28500 rx_frames=20
+I (6454) app: UART RX: ack_seq=20 flags=0x01 cmd=0 stm32_ms=28705 rx_frames=21
+I (6634) app: UART RX: ack_seq=21 flags=0x01 cmd=0 stm32_ms=28889 rx_frames=22
+I (6814) app: UART RX: ack_seq=22 flags=0x01 cmd=0 stm32_ms=29072 rx_frames=23
+I (7004) app: UART RX: ack_seq=23 flags=0x01 cmd=0 stm32_ms=29255 rx_frames=24
+I (7184) app: UART RX: ack_seq=24 flags=0x01 cmd=0 stm32_ms=29449 rx_frames=25
+I (7364) app: UART RX: ack_seq=25 flags=0x01 cmd=0 stm32_ms=29622 rx_frames=26
+I (7554) app: UART RX: ack_seq=26 flags=0x01 cmd=0 stm32_ms=29806 rx_frames=27
+I (7734) app: UART RX: ack_seq=27 flags=0x01 cmd=0 stm32_ms=29988 rx_frames=28
+I (7914) app: UART RX: ack_seq=28 flags=0x01 cmd=0 stm32_ms=30172 rx_frames=29
+I (8104) app: UART RX: ack_seq=29 flags=0x01 cmd=0 stm32_ms=30356 rx_frames=30
+I (8284) app: UART RX: ack_seq=30 flags=0x01 cmd=0 stm32_ms=30540 rx_frames=31
+I (8464) app: UART RX: ack_seq=31 flags=0x01 cmd=0 stm32_ms=30724 rx_frames=32
+I (8654) app: UART RX: ack_seq=32 flags=0x01 cmd=0 stm32_ms=30908 rx_frames=33
+I (8834) app: UART RX: ack_seq=33 flags=0x01 cmd=0 stm32_ms=31092 rx_frames=34
+I (9024) app: UART RX: ack_seq=34 flags=0x01 cmd=0 stm32_ms=31277 rx_frames=35
+I (9204) app: UART RX: ack_seq=35 flags=0x01 cmd=0 stm32_ms=31461 rx_frames=36
+I (9394) app: UART RX: ack_seq=36 flags=0x01 cmd=0 stm32_ms=31647 rx_frames=37
+I (9574) app: UART RX: ack_seq=37 flags=0x01 cmd=0 stm32_ms=31831 rx_frames=38
+I (9764) app: UART RX: ack_seq=38 flags=0x01 cmd=0 stm32_ms=32016 rx_frames=39
+I (9944) app: UART RX: ack_seq=39 flags=0x01 cmd=0 stm32_ms=32200 rx_frames=40
+I (10134) app: UART RX: ack_seq=40 flags=0x01 cmd=0 stm32_ms=32384 rx_frames=41
+I (10314) app: UART RX: ack_seq=41 flags=0x01 cmd=0 stm32_ms=32568 rx_frames=42
+I (10494) app: UART RX: ack_seq=42 flags=0x01 cmd=0 stm32_ms=32753 rx_frames=43
+I (10684) app: UART RX: ack_seq=43 flags=0x01 cmd=0 stm32_ms=32949 rx_frames=44
+I (10864) app: UART RX: ack_seq=44 flags=0x01 cmd=0 stm32_ms=33121 rx_frames=45
+I (11054) app: UART RX: ack_seq=45 flags=0x01 cmd=0 stm32_ms=33306 rx_frames=46
+I (11234) app: UART RX: ack_seq=46 flags=0x01 cmd=0 stm32_ms=33487 rx_frames=47
+I (11414) app: Gesture loop: 28 frames in 5156 ms (5.4 fps, wait 5 ms, detect 125 ms, classify 0 ms/0 frames, AI total 125 ms, render 52 ms)
+I (11414) app: UART link: tx=48 tx_err=0 rx=47 crc_err=0 format_err=0 last_ack=46
+I (11424) app: Tracker: measured=0 coast=0 acquired=0 reacquired=0 lost=0
+I (11434) app: UART RX: ack_seq=47 flags=0x01 cmd=0 stm32_ms=33670 rx_frames=48
+I (11624) app: UART RX: ack_seq=48 flags=0x01 cmd=0 stm32_ms=33876 rx_frames=49
+I (11804) app: UART RX: ack_seq=49 flags=0x01 cmd=0 stm32_ms=34061 rx_frames=50
+I (11994) app: UART RX: ack_seq=50 flags=0x01 cmd=0 stm32_ms=34244 rx_frames=51
+I (12174) app: UART RX: ack_seq=51 flags=0x01 cmd=0 stm32_ms=34449 rx_frames=52
+I (12354) app: UART RX: ack_seq=52 flags=0x01 cmd=0 stm32_ms=34613 rx_frames=53
+I (12544) app: UART RX: ack_seq=53 flags=0x01 cmd=0 stm32_ms=34806 rx_frames=54
+I (12724) app: UART RX: ack_seq=54 flags=0x01 cmd=0 stm32_ms=34983 rx_frames=55
+I (12914) app: UART RX: ack_seq=55 flags=0x01 cmd=0 stm32_ms=35168 rx_frames=56
+I (13094) app: UART RX: ack_seq=56 flags=0x01 cmd=0 stm32_ms=35352 rx_frames=57
+I (13284) app: UART RX: ack_seq=57 flags=0x01 cmd=0 stm32_ms=35536 rx_frames=58
+I (13464) app: UART RX: ack_seq=58 flags=0x01 cmd=0 stm32_ms=35720 rx_frames=59
+I (13654) app: UART RX: ack_seq=59 flags=0x01 cmd=0 stm32_ms=35905 rx_frames=60
+I (13834) app: UART RX: ack_seq=60 flags=0x01 cmd=0 stm32_ms=36089 rx_frames=61
+I (14014) app: UART RX: ack_seq=61 flags=0x01 cmd=0 stm32_ms=36274 rx_frames=62
+I (14204) app: UART RX: ack_seq=62 flags=0x01 cmd=0 stm32_ms=36456 rx_frames=63
+I (14384) app: UART RX: ack_seq=63 flags=0x01 cmd=0 stm32_ms=36639 rx_frames=64
+I (14564) app: UART RX: ack_seq=64 flags=0x01 cmd=0 stm32_ms=36823 rx_frames=65
+I (14754) app: UART RX: ack_seq=65 flags=0x01 cmd=0 stm32_ms=37005 rx_frames=66
+I (14934) app: UART RX: ack_seq=66 flags=0x01 cmd=0 stm32_ms=37188 rx_frames=67
+I (15114) app: UART RX: ack_seq=67 flags=0x01 cmd=0 stm32_ms=37372 rx_frames=68
+I (15304) app: UART RX: ack_seq=68 flags=0x01 cmd=0 stm32_ms=37555 rx_frames=69
+I (15484) app: UART RX: ack_seq=69 flags=0x01 cmd=0 stm32_ms=37739 rx_frames=70
+I (15664) app: UART RX: ack_seq=70 flags=0x01 cmd=0 stm32_ms=37923 rx_frames=71
+I (15854) app: UART RX: ack_seq=71 flags=0x01 cmd=0 stm32_ms=38107 rx_frames=72
+I (16034) app: UART RX: ack_seq=72 flags=0x01 cmd=0 stm32_ms=38306 rx_frames=73
+I (16224) app: UART RX: ack_seq=73 flags=0x01 cmd=0 stm32_ms=38476 rx_frames=74
+I (16404) app: UART RX: ack_seq=74 flags=0x01 cmd=0 stm32_ms=38661 rx_frames=75
+I (16594) app: Gesture loop: 28 frames in 5159 ms (5.4 fps, wait 5 ms, detect 125 ms, classify 0 ms/0 frames, AI total 125 ms, render 52 ms)
+I (16594) app: UART link: tx=76 tx_err=0 rx=75 crc_err=0 format_err=0 last_ack=74
+I (16594) app: Tracker: measured=0 coast=0 acquired=0 reacquired=0 lost=0
+I (16604) app: UART RX: ack_seq=75 flags=0x01 cmd=0 stm32_ms=38845 rx_frames=76
+I (16794) app: UART RX: ack_seq=76 flags=0x01 cmd=0 stm32_ms=39051 rx_frames=77
+I (16984) app: UART RX: ack_seq=77 flags=0x01 cmd=0 stm32_ms=39236 rx_frames=78
+I (17164) app: UART RX: ack_seq=78 flags=0x01 cmd=0 stm32_ms=39420 rx_frames=79
+I (17354) app: UART RX: ack_seq=79 flags=0x01 cmd=0 stm32_ms=39604 rx_frames=80
+I (17534) app: UART RX: ack_seq=80 flags=0x01 cmd=0 stm32_ms=39806 rx_frames=81
+I (17714) app: UART RX: ack_seq=81 flags=0x01 cmd=0 stm32_ms=39971 rx_frames=82
+I (17904) app: UART RX: ack_seq=82 flags=0x01 cmd=0 stm32_ms=40154 rx_frames=83
+I (18084) app: UART RX: ack_seq=83 flags=0x01 cmd=0 stm32_ms=40337 rx_frames=84
+I (18264) app: UART RX: ack_seq=84 flags=0x01 cmd=0 stm32_ms=40520 rx_frames=85
+I (18444) app: UART RX: ack_seq=85 flags=0x01 cmd=0 stm32_ms=40704 rx_frames=86
+I (18634) app: UART RX: ack_seq=86 flags=0x01 cmd=0 stm32_ms=40886 rx_frames=87
+I (18814) app: UART RX: ack_seq=87 flags=0x01 cmd=0 stm32_ms=41070 rx_frames=88
+I (19004) app: UART RX: ack_seq=88 flags=0x01 cmd=0 stm32_ms=41254 rx_frames=89
+I (19184) app: UART RX: ack_seq=89 flags=0x01 cmd=0 stm32_ms=41449 rx_frames=90
+I (19364) app: UART RX: ack_seq=90 flags=0x01 cmd=0 stm32_ms=41622 rx_frames=91
+I (19554) app: UART RX: ack_seq=91 flags=0x01 cmd=0 stm32_ms=41807 rx_frames=92
+I (19734) app: UART RX: ack_seq=92 flags=0x01 cmd=0 stm32_ms=41991 rx_frames=93
+I (19924) app: UART RX: ack_seq=93 flags=0x01 cmd=0 stm32_ms=42176 rx_frames=94
+I (20104) app: UART RX: ack_seq=94 flags=0x01 cmd=0 stm32_ms=42360 rx_frames=95
+I (20294) app: UART RX: ack_seq=95 flags=0x01 cmd=0 stm32_ms=42545 rx_frames=96
+I (20474) app: UART RX: ack_seq=96 flags=0x01 cmd=0 stm32_ms=42730 rx_frames=97
+I (20664) app: UART RX: ack_seq=97 flags=0x01 cmd=0 stm32_ms=42914 rx_frames=98
+I (20844) app: UART RX: ack_seq=98 flags=0x01 cmd=0 stm32_ms=43099 rx_frames=99
+I (21024) app: UART RX: ack_seq=99 flags=0x01 cmd=0 stm32_ms=43283 rx_frames=100
+I (21214) app: UART RX: ack_seq=100 flags=0x01 cmd=0 stm32_ms=43468 rx_frames=101
+I (21394) app: UART RX: ack_seq=101 flags=0x01 cmd=0 stm32_ms=43652 rx_frames=102
+I (21584) app: UART RX: ack_seq=102 flags=0x01 cmd=0 stm32_ms=43836 rx_frames=103
+I (21764) app: Gesture loop: 28 frames in 5160 ms (5.4 fps, wait 5 ms, detect 125 ms, classify 0 ms/0 frames, AI total 125 ms, render 52 ms)
+I (21764) app: UART link: tx=104 tx_err=0 rx=103 crc_err=0 format_err=0 last_ack=102
+I (21774) app: Tracker: measured=0 coast=0 acquired=0 reacquired=0 lost=0
+I (21784) app: UART RX: ack_seq=103 flags=0x01 cmd=0 stm32_ms=44020 rx_frames=104
+I (21974) app: UART RX: ack_seq=104 flags=0x01 cmd=0 stm32_ms=44227 rx_frames=105
+I (22154) app: UART RX: ack_seq=105 flags=0x01 cmd=0 stm32_ms=44410 rx_frames=106
+I (22344) app: UART RX: ack_seq=106 flags=0x01 cmd=0 stm32_ms=44595 rx_frames=107
+I (22524) app: UART RX: ack_seq=107 flags=0x01 cmd=0 stm32_ms=44779 rx_frames=108
+I (22714) app: UART RX: ack_seq=108 flags=0x01 cmd=0 stm32_ms=44964 rx_frames=109
+I (22894) app: UART RX: ack_seq=109 flags=0x01 cmd=0 stm32_ms=45148 rx_frames=110
+I (23074) app: UART RX: ack_seq=110 flags=0x01 cmd=0 stm32_ms=45334 rx_frames=111
+I (23264) app: UART RX: ack_seq=111 flags=0x01 cmd=0 stm32_ms=45518 rx_frames=112
+I (23444) app: UART RX: ack_seq=112 flags=0x01 cmd=0 stm32_ms=45702 rx_frames=113
+I (23634) app: UART RX: ack_seq=113 flags=0x01 cmd=0 stm32_ms=45886 rx_frames=114
+I (23814) app: UART RX: ack_seq=114 flags=0x01 cmd=0 stm32_ms=46071 rx_frames=115
+I (24004) app: UART RX: ack_seq=115 flags=0x01 cmd=0 stm32_ms=46255 rx_frames=116
+I (24184) app: UART RX: ack_seq=116 flags=0x01 cmd=0 stm32_ms=46449 rx_frames=117
+I (24364) app: UART RX: ack_seq=117 flags=0x01 cmd=0 stm32_ms=46623 rx_frames=118
+I (24554) app: UART RX: ack_seq=118 flags=0x01 cmd=0 stm32_ms=46808 rx_frames=119
+I (24734) app: UART RX: ack_seq=119 flags=0x01 cmd=0 stm32_ms=46992 rx_frames=120
+I (24924) app: UART RX: ack_seq=120 flags=0x01 cmd=0 stm32_ms=47175 rx_frames=121
+I (25104) app: UART RX: ack_seq=121 flags=0x01 cmd=0 stm32_ms=47358 rx_frames=122
+I (25284) app: UART RX: ack_seq=122 flags=0x01 cmd=0 stm32_ms=47540 rx_frames=123
+I (25474) app: UART RX: ack_seq=123 flags=0x01 cmd=0 stm32_ms=47724 rx_frames=124
+I (25654) app: UART RX: ack_seq=124 flags=0x01 cmd=0 stm32_ms=47907 rx_frames=125
+I (25834) app: UART RX: ack_seq=125 flags=0x01 cmd=0 stm32_ms=48090 rx_frames=126
+I (26024) app: UART RX: ack_seq=126 flags=0x01 cmd=0 stm32_ms=48274 rx_frames=127
+I (26204) app: UART RX: ack_seq=127 flags=0x01 cmd=0 stm32_ms=48459 rx_frames=128
+I (26384) app: UART RX: ack_seq=128 flags=0x01 cmd=0 stm32_ms=48642 rx_frames=129
+I (26574) app: UART RX: ack_seq=129 flags=0x01 cmd=0 stm32_ms=48827 rx_frames=130
+I (26754) app: UART RX: ack_seq=130 flags=0x01 cmd=0 stm32_ms=49011 rx_frames=131
+I (26944) app: Gesture loop: 28 frames in 5160 ms (5.4 fps, wait 5 ms, detect 125 ms, classify 0 ms/0 frames, AI total 125 ms, render 52 ms)
+I (26944) app: UART link: tx=132 tx_err=0 rx=131 crc_err=0 format_err=0 last_ack=130
+I (26954) app: Tracker: measured=0 coast=0 acquired=0 reacquired=0 lost=0
+I (26954) app: UART RX: ack_seq=131 flags=0x01 cmd=0 stm32_ms=49196 rx_frames=132
+I (27144) app: UART RX: ack_seq=132 flags=0x01 cmd=0 stm32_ms=49403 rx_frames=133
+I (27334) app: UART RX: ack_seq=133 flags=0x01 cmd=0 stm32_ms=49587 rx_frames=134
+I (27514) app: UART RX: ack_seq=134 flags=0x01 cmd=0 stm32_ms=49771 rx_frames=135
+I (27704) app: UART RX: ack_seq=135 flags=0x01 cmd=0 stm32_ms=49955 rx_frames=136
+I (27884) app: UART RX: ack_seq=136 flags=0x01 cmd=0 stm32_ms=50140 rx_frames=137
+I (28064) app: UART RX: ack_seq=137 flags=0x01 cmd=0 stm32_ms=50322 rx_frames=138
+I (28254) app: UART RX: ack_seq=138 flags=0x01 cmd=0 stm32_ms=50505 rx_frames=139
+I (28434) app: UART RX: ack_seq=139 flags=0x01 cmd=0 stm32_ms=50688 rx_frames=140
+I (28614) app: UART RX: ack_seq=140 flags=0x01 cmd=0 stm32_ms=50872 rx_frames=141
+I (28804) app: UART RX: ack_seq=141 flags=0x01 cmd=0 stm32_ms=51055 rx_frames=142
+I (28984) app: UART RX: ack_seq=142 flags=0x01 cmd=0 stm32_ms=51239 rx_frames=143
+I (29164) app: UART RX: ack_seq=143 flags=0x01 cmd=0 stm32_ms=51422 rx_frames=144
+I (29354) app: UART RX: ack_seq=144 flags=0x01 cmd=0 stm32_ms=51606 rx_frames=145
+I (29534) app: UART RX: ack_seq=145 flags=0x01 cmd=0 stm32_ms=51806 rx_frames=146
+I (29724) app: UART RX: ack_seq=146 flags=0x01 cmd=0 stm32_ms=51974 rx_frames=147
+I (29904) app: UART RX: ack_seq=147 flags=0x01 cmd=0 stm32_ms=52158 rx_frames=148
+I (30084) app: UART RX: ack_seq=148 flags=0x01 cmd=0 stm32_ms=52342 rx_frames=149
+I (30274) app: UART RX: ack_seq=149 flags=0x01 cmd=0 stm32_ms=52527 rx_frames=150
+I (30454) app: UART RX: ack_seq=150 flags=0x01 cmd=0 stm32_ms=52712 rx_frames=151
+I (30644) app: UART RX: ack_seq=151 flags=0x01 cmd=0 stm32_ms=52897 rx_frames=152
+I (30824) app: UART RX: ack_seq=152 flags=0x01 cmd=0 stm32_ms=53081 rx_frames=153
+I (31014) app: UART RX: ack_seq=153 flags=0x01 cmd=0 stm32_ms=53266 rx_frames=154
+I (31194) app: UART RX: ack_seq=154 flags=0x01 cmd=0 stm32_ms=53450 rx_frames=155
+I (31384) app: UART RX: ack_seq=155 flags=0x01 cmd=0 stm32_ms=53635 rx_frames=156
+I (31564) app: UART RX: ack_seq=156 flags=0x01 cmd=0 stm32_ms=53819 rx_frames=157
+I (31744) app: UART RX: ack_seq=157 flags=0x01 cmd=0 stm32_ms=54003 rx_frames=158
+I (31934) app: UART RX: ack_seq=158 flags=0x01 cmd=0 stm32_ms=54187 rx_frames=159
+I (32114) app: Gesture loop: 28 frames in 5160 ms (5.4 fps, wait 5 ms, detect 125 ms, classify 0 ms/0 frames, AI total 125 ms, render 52 ms)
+I (32114) app: UART link: tx=160 tx_err=0 rx=159 crc_err=0 format_err=0 last_ack=158
+I (32124) app: Tracker: measured=0 coast=0 acquired=0 reacquired=0 lost=0
+I (32134) app: UART RX: ack_seq=159 flags=0x01 cmd=0 stm32_ms=54372 rx_frames=160
+I (32324) app: UART RX: ack_seq=160 flags=0x01 cmd=0 stm32_ms=54577 rx_frames=161
+I (32504) app: UART RX: ack_seq=161 flags=0x01 cmd=0 stm32_ms=54762 rx_frames=162
+I (32694) app: UART RX: ack_seq=162 flags=0x01 cmd=0 stm32_ms=54949 rx_frames=163
+I (32874) app: UART RX: ack_seq=163 flags=0x01 cmd=0 stm32_ms=55130 rx_frames=164
+I (33064) app: UART RX: ack_seq=164 flags=0x01 cmd=0 stm32_ms=55314 rx_frames=165
+I (33244) app: UART RX: ack_seq=165 flags=0x01 cmd=0 stm32_ms=55499 rx_frames=166
+I (33424) app: UART RX: ack_seq=166 flags=0x01 cmd=0 stm32_ms=55683 rx_frames=167
+I (33614) app: UART RX: ack_seq=167 flags=0x01 cmd=0 stm32_ms=55868 rx_frames=168
+I (33794) app: UART RX: ack_seq=168 flags=0x01 cmd=0 stm32_ms=56053 rx_frames=169
+I (33984) app: UART RX: ack_seq=169 flags=0x01 cmd=0 stm32_ms=56237 rx_frames=170
+I (34164) app: UART RX: ack_seq=170 flags=0x01 cmd=0 stm32_ms=56421 rx_frames=171

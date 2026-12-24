@@ -7,26 +7,26 @@ ESP-IDF 5.5.2 + ESP32-S3（Freenove ESP32-S3 WROOM，8 MB PSRAM）+ OV3660 + ILI
 ## 端侧手势识别（TinyML / ESP-DL，2026-12-23）
 
 - 复用乐鑫官方组件：`espressif/esp-dl` 3.3.17、`espressif/hand_detect` 0.2.2、`espressif/hand_gesture_recognition` 0.2.2；官方手部检测和官方 MobileNetV2-0.5 手势分类是主链路。
-- `main/gesture/gesture_service.cpp` 把相机 RGB565LE 帧直接送入官方 `HandDetect`，对按检测分数排序的前 3 个手部框分别用官方 `MobileNetV2` 输出 11 类概率，优先选择置信度 ≥ 0.50 的有效手势；手部检测逐帧执行，手势分类默认每 2 帧执行一次（首次检测到手时立即分类）。
+- `main/gesture/gesture_service.cpp` 把相机 RGB565LE 帧直接送入官方 `HandDetect`，对候选框运行官方 `MobileNetV2` 输出 11 类概率，优先选择置信度 ≥ 0.50 的有效手势；手部检测逐帧执行，手势分类默认每 2 帧执行一次（首次检测到手时立即分类）。2026-12-24 下午起，位置框先经过双阈值轨迹状态机，手势分类只负责标签、不会改选云台目标框，见“手部追踪连续性增强”。
 - **自训练 `one` 校验兜底**：官方分类器把用户 `one` 误判成 `no_hand/no_gesture` 时，对同一裁剪框运行自训练的轻量 CNN（79,586 参数，PyTorch 训练，ESP-PPQ `w8a8` 量化为 139,024 B `.espdl`）。验证集正样本召回 100%、合成负样本特异度 82.2%，阈值 0.50；命中时覆盖为 `one`，置信度为校验模型概率。模型文件为 `main/gesture/one_verifier_cnn.espdl`，训练/量化脚本和数据在 `手势数据集/training`。
 - TFT 预览上叠加青绿色手部框与中央准星，下方 `GESTURE` 结果卡用大号文字显示类别和置信度，底部遥测卡显示 `HAND SCORE / OFFSET X / OFFSET Y`；类别为官方 11 类：`one/two/three/four/five/like/ok/no_gesture/call/dislike/no_hand`。界面布局见下方“TFT 界面重设计”。
-- 官方 `gesture.jpg` 本板自测通过：`one`，置信度 1.0000；稳态手部检测约 125 ms、官方分类约 71 ms、校验模型约 63 ms。旧版无手预览约 5.3 fps；重设计后无手稳态约 **5.4 fps**，LVGL 渲染+SPI 约 **52 ms**，首次 AI 后内部 RAM 空闲 **101,043 B**、最大连续块 31,744 B、PSRAM 空闲 3,455,700 B。
+- 官方 `gesture.jpg` 本板自测通过：`one`，置信度 1.0000；稳态手部检测约 125 ms、官方分类约 71 ms、校验模型约 63 ms。旧版无手预览约 5.3 fps；重设计 + 轨迹增强后无手稳态约 **5.4 fps**，LVGL 渲染+SPI 约 **52 ms**，首次 AI 后内部 RAM 空闲 **100,815 B**、最大连续块 31,744 B、PSRAM 空闲 3,455,144 B。
 - **实测结果**：用户确认 2/3/4/5 识别较好、`five` 连续 87%～100%，并确认 104 张板载 `one` 帧中 `#001–#096` 可用。对其中 6 张代表性帧在 ESP32 上跑完整官方检测+分类+校验链路，6/6 均由校验模型覆盖为 `one`（概率 0.547～0.928）。尚未由用户再次实时复测 `one`。
 
 ## UART 跟踪输出（ESP32 → STM32，2026-12-24）
 
 - ESP32-S3 使用 **UART1 / 115200 8N1 / 3.3 V TTL**：`GPIO1=TX→STM32 RX`，`GPIO2=RX←STM32 TX`，两板共地；建议 STM32F103RCT6 用 USART2（PA3 RX / PA2 TX），避开板载 CH340 的 USART1。
 - 每帧发送 36 字节固定二进制帧：帧头 `A5 5A`、版本/类型、标志、手势 ID/置信度、手部检测分数、序号、**手部框中心 `center_x/center_y`**、**相对画面中心的归一化偏差 `offset_x/offset_y`（‰，右/下为正）**、框宽高、图像 320×240、目标中心 160/120、毫秒时间戳、CRC16-CCITT-FALSE。
-- 有手即使没有有效手势也发位置；无手发 `HAND_VALID=0`；摄像头/推理无帧时约每 500 ms 发心跳。STM32 用偏差做 PD/PID，驱动云台让手部框中心回到 `(160,120)`。
+- 有手即使没有有效手势也发位置；锁定后单/两帧漏检发 `HAND_VALID=1 + HAND_COASTING=1` 的短时保持框；保持期满才发 `HAND_VALID=0`；摄像头/推理无帧时约每 500 ms 发心跳。STM32 用偏差做 PD/PID，驱动云台让手部框中心回到 `(160,120)`。
 - 同时实现 STM32→ESP32 的 12 字节 LINK 下行解析（ACK_SEQ、READY/TRACKING_ENABLE/ESTOP、COMMAND、STM32 毫秒计数）。
 - 完整字段、FLAGS、坐标公式、CRC、接线、STM32 接收建议和实例帧见 [docs/gesture_uart_protocol.md](docs/gesture_uart_protocol.md)。
-- 实机已烧录并验证：复位后打印首帧 `UART TX tracking ... target=(160,120)`，并持续收到 STM32 的合法下行 ACK（`flags=0x01 cmd=0`）。最终重设计固件复位后 24 s 日志 `tx=132 rx=131 crc_err=0 format_err=0`；随后的独立抓取覆盖设备运行 37～120 s，累计 `tx=608 rx=607 crc_err=0 format_err=0`。当前仓库只包含 ESP32 侧源码，STM32 的 PID/舵机控制代码不在本仓库。
+- 实机已烧录并验证：复位后打印首帧 `UART TX tracking ... target=(160,120)`，并持续收到 STM32 的合法下行 ACK（`flags=0x01 cmd=0`，自动 ACK 固定 READY；菜单开 Track 时会额外发一帧 `flags=0x03 cmd=1`）。STM32 侧源码位于相邻的 `AI STM32/test/Core/Src/Track.c`；其 COAST 继续控制、重新捕获首帧 D 项归零已同步实现。
 
 ## 当前功能
 
 - 上电后自动初始化 OV3660，输出 **QVGA（320 × 240）BGR565** 帧到 PSRAM，转换为 RGB565 后实时显示在界面上方的 **296×222** 取景窗口内（仍位于 `(12,68)`，居中裁切，尺寸保持重设计前不变）。
 - 初始化成功且收到第一帧后，右上状态胶囊显示 `LIVE`；摄像头初始化失败或取帧失败时切换到 `ERROR` 并显示红色提示，未出帧时为琥珀色 `OFFLINE` 占位。
-- 最新重设计固件在无手场景下稳定运行：**5.4 fps**（20 MHz XCLK，取帧等待约 5 ms，检测约 125 ms，LVGL 刷新与 SPI 输出约 52 ms）。复位启动 24 s 日志与后续 82.7 s 独立日志（设备运行 37～120 s）均无错误、断言或复位；独立日志见 [docs/ui_redesign_live_no_hand.log](docs/ui_redesign_live_no_hand.log)。
+- 重设计界面 + 轨迹增强后的最终固件在无手场景下稳定运行：**5.4 fps**（20 MHz XCLK，取帧等待约 5 ms，检测约 125 ms，LVGL 刷新与 SPI 输出约 52 ms）。见 [docs/hand_tracker_final_boot.log](docs/hand_tracker_final_boot.log)。
 - 界面为纯状态显示，不包含需要点击的拍照/录像/相册/设置控件；下部的概率、偏移数值会随识别结果自动刷新。
 
 ### TFT 界面重设计（2026-12-24）
@@ -41,7 +41,27 @@ ESP-IDF 5.5.2 + ESP32-S3（Freenove ESP32-S3 WROOM，8 MB PSRAM）+ OV3660 + ILI
 - `LIVE` + 有效手势 `ONE 92%`：[docs/camera_ui_live_hostrender.png](docs/camera_ui_live_hostrender.png)。取景画面用板载采集的 `手势数据集/raw/one/one_000008.jpg` 真帧；`HAND SCORE 73%`、框 `(78,121,121×119)` 来自该帧元数据，分类分数 `92%` 是排版示例注入值，不是本轮识别成绩。
 - `OFFLINE` 占位：[docs/camera_ui_preview.png](docs/camera_ui_preview.png)。
 - `ERROR` 占位：[docs/camera_ui_error_hostrender.png](docs/camera_ui_error_hostrender.png)。
-- 实机烧录日志：[docs/ui_redesign_boot.log](docs/ui_redesign_boot.log)。最终固件 `3,530,496 B`，SHA-256 `60906F4ADC33508F9B92EA5E03D8949073E03438013C5A91893AB8E1712C0611`，已写入并回读校验通过。烧录后的日志窗口内无人手入镜，因此有效手势结果卡的真机动态尚未在本次抓日志中覆盖；有效/无效/长名称等状态由主机 LVGL 渲染验证。
+- 界面重设计阶段日志：[docs/ui_redesign_boot.log](docs/ui_redesign_boot.log)。加入轨迹增强后的最终固件为 `3,533,712 B`，SHA-256 `2782B4F74CB55FCE2A5983D6069FAC519FAA9928D0009C1DDE8DED64FBFF9C39`，最终日志 [docs/hand_tracker_final_boot.log](docs/hand_tracker_final_boot.log)。
+
+## 手部追踪连续性增强（2026-12-24 下午）
+
+问题不是手真的频繁离开，而是单帧手部检测分数在默认 0.25 阈值附近抖动：历史上 `30.45～35.93 s` 约 5.5 s 内出现 5 次 `Hand detected` / 5 次 `Hand lost`，有的只检出 190～200 ms（约一帧）。旧逻辑任何一帧 `hand_found=false` 就立即发 `HAND_VALID=0`，STM32 `Track.c` 又立即冻结并清 D，所以每次漏一帧云台就顿一下。官方 `HandDetect` 默认阈值 0.25；本轮只用其公开 `set_score_thr()`，未改官方组件源码。
+
+### 实现
+
+- 新增纯 C 轨迹模块 `main/tracking/hand_tracker.c/.h`：`SEARCH → ACQUIRING → TRACKING → COASTING → SEARCH`，零动态内存。
+- 官方检测器原始阈值 `0.15`。新起轨：一帧 ≥ `0.45` 直接锁定；否则需连续两帧 ≥ `0.22` 且框中心/尺寸相容。续轨：候选 ≥ `0.15`、中心距离 ≤ `0.85×max(宽,高)+24 px`、宽高比 `0.4..2.5`；优先与上一框 IoU ≥ 0.05 的最高重叠候选，其次最近中心。这样弱候选能续已有轨迹，但不会让远离目标或过小的误检框把云台带走。
+- 短时保持：锁定后连续漏检第 1～2 帧输出最后实测框，`HAND_VALID=1、HAND_COASTING=1、GESTURE_VALID=0`；第 3 个连续漏检帧正式 `LOST`，发 `HAND_VALID=0`。5.4 fps 下从最后实测到失锁约 0.55 s，保持阶段约 0.37 s。
+- 位置/手势解耦：轨迹框只由检测候选和轨迹决定；分类以轨迹框为主，其他前 3 候选只用于标签兜底，不再用分类候选覆盖位置框；COAST 帧不分类、不产生新的 `GESTURE_VALID`。STM32 位置环仍只看 `HAND_VALID`，不需要把任意手/拳头认成 `one/five` 才跟踪。
+- UART 新增兼容位 `FLAGS.bit4 = HAND_COASTING`（帧长、VER=1 不变），协议已更新：[docs/gesture_uart_protocol.md](docs/gesture_uart_protocol.md)。STM32 端 `Track.c`：`HAND_VALID=1 && HAND_COASTING=1` 仍走正常 PD；只有 `HAND_VALID=0` 才冻结。进入冻结/断链后首次重获，将 `_ex_prev=_ey_prev=当前误差`（`_rearm_derivative`），首帧只走 P，下一拍恢复 D，避免微分项突跳。
+
+### 实测结果（2026-12-24）
+
+- 主机单元测试：ESP32 `tests/host/test_hand_tracker.c` 7 项全过（强/弱起轨、两帧保持、低分续轨、远/小框拒绝、COAST 中重获、孤立弱候选不锁定）；STM32 `tests/host/test_track.c` 直接编译真实 `Track.c`，8 项全过（首帧仅 P、COAST 继续、无手冻结、重获无 D 突踢、超时恢复等）。
+- ESP32 实机连续握拳/移动测试（[docs/hand_tracker_live_continuous.log](docs/hand_tracker_live_continuous.log)，调参版逐帧 trace，设备运行 30.2～71.6 s 区间）：锁定输出共 **163 帧 = 158 帧实测 + 5 帧 COAST**；期间 **3 次单帧漏检都由 1 帧 COAST 接回**（`t=30894/44834/51504 ms`），无锁定期间的失锁；`t=71434 ms` 手移出后保持 2 帧，`t=71814 ms` 正常报告 `Hand lost`。实测帧里 10 帧原始手部分数低于 0.25（9 帧 `0.18`、1 帧 `0.22`）仍被低阈值续上；而 `t=21964 ms` 一个 `17×16 @ 0.15` 小误检被尺寸/位置门限拒绝（[docs/hand_tracker_live_acquire.log](docs/hand_tracker_live_acquire.log) 中可见起轨、COAST、误检拒绝）。
+- 连续有效跟踪期间中心相邻帧位移（测量间隔 ≤500 ms）均值 9.6 px、中位 6.1 px、最大 53.2 px，无 >60 px 的中心跳变；定位未中断。
+- 最终定版固件关闭逐帧 trace（仅留起轨/COAST/重获/失锁事件、每 5 s 计数）。无手稳态 5.4 fps、render 52 ms；首次 AI 后内部 RAM 空闲 `100,815 B`、最大连续块 `31,744 B`、PSRAM `3,455,144 B`（比界面版多占约 228 B 内部 RAM）。最终 boot 日志见 [docs/hand_tracker_final_boot.log](docs/hand_tracker_final_boot.log)。
+- **未覆盖/边界**：实机测试中手势标签多为 `no_gesture`（握拳），跟踪位置仍持续更新，符合“位置与分类解耦”。抓日志期间 STM32 的菜单 Track 未打开（自动 ACK 恒为 `READY 0x01`，未见菜单发送的 `flags=0x03 cmd=1`），所以舵机实际机械跟随的体感、以及串口上 `HAND_COASTING` 帧被 STM32 控制环消费的动态未在本轮直接观测；两端代码与真实 `Track.c` 主机行为测试通过，待用户打开 Track 后做最终机械验证。本轮没有加入卡尔曼/One-Euro 平滑，也没有重训模型；中心轨迹仍有框抖动可作下一阶段优化。
 
 ## 引脚
 
