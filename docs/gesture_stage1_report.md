@@ -34,8 +34,8 @@
 - ASCII 工作副本：`D:\esp_src\AI_ESP32_build`
 - 构建目录：`D:\esp_build\AI_ESP32_gesture_ascii2`
 - 最终 app：`docs/AI_ESP32_gesture_fw.bin`
-- 当前 app 大小（含 UART 跟踪输出、重设计界面与手部轨迹模块）：**3,533,712 B（3.37 MiB）**，10 MiB factory 分区剩余 **66%**
-- 当前固件 SHA-256：`2782B4F74CB55FCE2A5983D6069FAC519FAA9928D0009C1DDE8DED64FBFF9C39`
+- 当前 app 大小（含 UART 跟踪输出、重设计界面、手部轨迹模块、摄像头参数菜单/NVS）：**3,556,816 B（3.39 MiB）**，10 MiB factory 分区剩余 **66%**
+- 当前固件 SHA-256：`C71088EE1F6183F746D8F7DE8696975F5EFE2546FD2FF03C87521AB83C2870B4`
 
 烧录命令（ESP-IDF 5.5.2，COM3）：
 
@@ -140,7 +140,7 @@ ESP32-S3 端 TinyML 手势识别链路已经打通：官方模型可加载、可
 | `docs/gesture_live_test_multidet.log` | 多候选框版本的实时 one/five 日志：five 连续 87%～100%，one 85% 一次 |
 | `docs/gesture_verifier_boot.log` | 加载自训练校验模型的最终固件启动、内存与帧率日志 |
 | `docs/gesture_verifier_embedded_test.log` | 最终固件在 6 张代表性 one 帧上完整推理，6/6 被校验模型恢复为 one |
-| `docs/AI_ESP32_gesture_fw.bin` | 当前已烧录固件（官方 top11 + one 校验兜底 + 重设计 TFT 界面 + 双阈值/COAST 轨迹，3,533,712 B） |
+| `docs/AI_ESP32_gesture_fw.bin` | 当前已烧录固件（官方 top11 + one 校验兜底 + 重设计 TFT 界面 + 双阈值/COAST 轨迹 + 摄像头参数菜单/NVS，3,556,816 B） |
 | `docs/ui_redesign_boot.log` | 界面阶段固件（SHA-256 `60906F…`）复位启动与 24 s 稳态日志；历史留档 |
 | `docs/ui_redesign_live_no_hand.log` | 重设计固件独立 82.7 s（设备运行 37～120 s）无手稳态日志：无复位/错误，UART `tx=608 rx=607 crc_err=0 format_err=0`；接在 24 s 复位日志之后，合计覆盖上电后约 120 s |
 | `docs/hand_tracker_final_boot.log` | 轨迹增强后的最终固件（SHA-256 `2782B4…`）复位启动日志：LCD/相机/AI/UART 正常，5.4 fps，render 52 ms |
@@ -207,8 +207,8 @@ ESP32-S3 端 TinyML 手势识别链路已经打通：官方模型可加载、可
 |---|---|
 | ESP32 主机单元测试 `tests/host/test_hand_tracker.c` | 7/7 PASS：强分立即锁、弱分需连续一致、2帧COAST后失锁、低分续轨、远/小框拒绝、COAST中重获、孤立弱候选不锁定 |
 | STM32 主机行为测试 `tests/host/test_track.c`（编译真实 `Track.c`+桩） | 8/8 PASS：开启首帧仅P、稳差续行、COAST仍PD、HAND_VALID=0冻结、重获D=0无踢、之后D恢复、断链超时恢复无踢、关闭忽略帧 |
-| ESP32 最终固件构建 | 无 warning/error；app 3,533,712 B；factory 剩66%；已烧录 COM3，Hash verified |
-| STM32 最终固件构建/烧录 | 0 warning/error；RAM 5,544 B/48KB（11.28%），FLASH 60,648 B/256KB（23.14%）；J-Link loadbin+verifybin 成功 |
+| ESP32 最终固件构建（13 阶段历史） | 无 warning/error；app 3,533,712 B；factory 剩66%；已烧录 COM3，Hash verified |
+| STM32 最终固件构建/烧录（13 阶段历史） | 0 warning/error；RAM 5,544 B/48KB（11.28%），FLASH 60,648 B/256KB（23.14%）；J-Link loadbin+verifybin 成功 |
 | 最终 ESP32 无手 boot | OV3660 320×240、LCD 保留、AI初始化正常；首帧后 5.4 fps，render 52 ms；首AI后内部RAM空闲100,815 B、largest31,744 B、PSRAM3,455,144 B；24s内UART tx/rx无错无复位 |
 | 实机连续握拳/移动（调参版逐帧 trace） | 设备运行30.174～71.624 s共41.45 s：锁定输出163帧=158实测+5 COAST；3次单帧漏检全部由1帧COAST接回（30.704→30.894、44.644→44.834、51.314→51.504 s）；手移开71.434s后保持2帧，71.814s正常lost；锁定期间未出现lost |
 | 低阈值收益 | 实测158帧中10帧原始分数<0.25（9×0.18，1×0.22）仍被续上；若沿用旧0.25将再次丢帧/提前进入COAST |
@@ -220,4 +220,14 @@ ESP32-S3 端 TinyML 手势识别链路已经打通：官方模型可加载、可
 
 - 两轮抓日志期间 STM32 回传自动 ACK 始终 `flags=0x01 cmd=0`（自动 ACK 固定 READY，菜单状态仅切换时另发 `flags=0x03 cmd=1`），**没有观察到菜单 Track 打开后的机械跟随**。因此 ESP32 轨迹连续性、固件烧录、STM32 逻辑均验证；真实舵机在 COAST/重获下的体感仍需用户在 OLED 打开 Track 后确认。未把静态测试或主机测试冒充为舵机实测。
 - 本轮未做卡尔曼/One-Euro 平滑与速度预测；记录的中位6.1px位移包含真实移动，中心抖动可作下一步。若需要更快反应/更稳，优先延续观测、再评估轻量滤波，不建议先重训。
-- ACK 的 `TRACKING_ENABLE` 状态不上报是原 STM32 协议自动回应限制，不影响控制；后续可令自动 ACK 携带真实使能位便于远程诊断。
+- ACK 的 `TRACKING_ENABLE` 状态不上报是原 STM32 协议自动回应限制，不影响控制；后续可令自动 ACK 携带真实使能位便于远程诊断。（已在第 14 节修正：自动 ACK 保留最近一次手动 LINK 状态，STM32 菜单打开 Track 后不再被自动 ACK 覆盖。）
+
+## 14. 摄像头参数菜单、NVS 掉电保存与恢复默认（2026-12-24）
+
+- STM32 OLED 菜单新增 `设置 → 摄像头`：含状态/重新读取、`曝光与增益`、`色彩与白平衡`、`方向与复位`、`恢复默认配置`（确认框防误触）。数值编辑器支持实时预览，确认才写 NVS，取消强制回退；新增启用 WK_UP(PA0，高有效下拉) 作为 `KK_UI_KEY_UP`（数值加/上移）。
+- ESP32 新增 `main/camera/camera_config.c/.h`（与 STM32 字节一致共用），扩展 `camera_service.c` 应用差异 setter、回读 `sensor->status`、NVS `cam_cfg/user_cfg` 保存及内置默认基线快照。详细默认值、协议帧表、按键操作与持久化语义见 [AI STM32/test/docs/CAMERA_SETTINGS.md](../../AI%20STM32/test/docs/CAMERA_SETTINGS.md) 和 [docs/gesture_uart_protocol.md](gesture_uart_protocol.md) 第 4.1~4.4 节。
+- UART 新增 `TYPE=0x03` 摄像头状态（即时应答+约500ms周期广播，36B）与 `TYPE=0x20` 摄像头请求（GET/SET/SAVE/RESET_DEFAULT，36B）；原 LINK 12B/跟踪 36B 帧不变。修正 STM32 自动 ACK 保留 `TRACKING_ENABLE` 位。
+- **当前固件**：app **3,556,816 B**，SHA-256 `C71088EE1F6183F746D8F7DE8696975F5EFE2546FD2FF03C87521AB83C2870B4`；已烧录 COM3 并 Hash verified。STM32 正式固件 **74,816 B**，SHA-256 `A3D756F5C514AA90C9740070545E491E46E7008989A516580B3B27998D8BA5AB`，RAM 6,104 B/48KB（12.42%）、Flash 74,816 B/256KB（28.54%），J-Link loadbin+verifybin 成功。两端应用源码编译均无 warning/error（ESP 仅有原 LVGL 端口既有未使用警告，本轮 `main/` 无新增警告）。
+- **主机测试**：`test_camera_link.c`（真实 ESP32 `gesture_uart.c` + STM32 `CommProtocol.c` 双向互通/CRC/队列）、`test_camera_service.c`（真实 `camera_service.c` 三进程 NVS 重启模拟）、`test_cam_settings.c`（可靠重试/超时/预览合并）、`test_ui_camera_app.c`（真实 KK_UI+KK_OLED+字库+应用层完整三键交互与渲染）、`test_key_polarity.c`（三键混合极性）全部通过；原 `test_track.c` 8 项、`test_hand_tracker.c` 7 项回归通过。OLED 预览图位于 `AI STM32/test/docs/camera_ui_previews/`。
+- **真机 NVS 断电恢复**：临时 STM32 自动联调固件经真实串口操作 ESP32 正式固件，两次真实 ESP32 硬复位验证：预览亮度2/对比度1（`DIRTY=1`）→ 保存 → 重启自动加载自定义（`Loaded camera user profile from NVS (custom=1)`，亮度2/对比度1）→ 恢复默认（亮度1/曝光补偿-3，`CUSTOM=0`）→ 再次重启仍为默认（`custom=0`）；最终 `pass_bits=0x3F`、`error_code=0`。三次启动均有 `First camera frame received`、首次 AI 推理完成、稳态 5.4 fps/render 52 ms，无崩溃/黑屏。原始日志 [docs/camera_nvs_hardware_e2e.log](camera_nvs_hardware_e2e.log)、[docs/camera_settings_boot.log](camera_settings_boot.log)。测试后已刷回正式 STM32 菜单固件；J-Link 读取正式 STM32 的 `g_cam_settings_diag` 显示 `online=1`、参数为默认快照；读取 OLED 显存 `oled_initialized=1`、1,138 个点亮像素。
+- **边界**：物理按键手感与 TFT 观感需用户现场确认；未做实际亮度/色温的图像主观评价，寄存器应用与驱动回读已由真机实验验证。

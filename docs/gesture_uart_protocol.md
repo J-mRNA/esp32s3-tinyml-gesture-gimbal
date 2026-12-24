@@ -1,6 +1,6 @@
 # ESP32-S3 → STM32F103 手势跟踪 UART 协议说明
 
-版本：`1.0`（固件协议 `VER=0x01`；2026-12-24 兼容扩展 `FLAGS.bit4=HAND_COASTING`，帧长/版本不变）
+版本：`1.0`（固件协议 `VER=0x01`；2026-12-24 兼容扩展 `FLAGS.bit4=HAND_COASTING`、上行 `TYPE=0x03` 摄像头状态、下行 `TYPE=0x20` 摄像头请求，原有帧长/版本不变）
 日期：2026-12-24  
 适用固件：`AI ESP32` 最终版（官方 ESP-DL 手势分类 + 自训练 one 校验 + 双阈值手部轨迹/COAST + UART 跟踪输出）
 
@@ -208,6 +208,8 @@ A5 5A 01 02 00 FF 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
 
 STM32 每收到一帧上行并成功解析后，建议回一帧 12 字节 LINK 状态；即使没有新命令也可回 ACK。若下行完全缺失，ESP32 上行仍持续工作，只是收不到 ACK/控制状态。
 
+> 2026-12-24 自动 ACK 修正：STM32 现在只对 `TYPE=0x01/0x02` 跟踪/心跳帧自动回 LINK ACK；自动 ACK 沿用最近一次 `SendLink` 保存的 `LINK_FLAGS`（因此菜单开启 Track 后 `TRACKING_ENABLE` 不会被后续自动 ACK 清掉），自动 ACK 的 `COMMAND` 恒为 `0`（`0` 表示本次只是状态应答，不重复触发启停动作）。收到 `TYPE=0x03` 摄像头状态帧不触发 LINK ACK。
+
 | 偏移 | 长度 | 字段 | 类型 | 说明 |
 |---:|---:|---|---|---|
 | 0 | 1 | SOF0 | uint8 | `0xA5` |
@@ -236,6 +238,71 @@ A5 5A 01 10 03 01 2A 00 E8 03 BA D3
 A5 5A 01 10 04 02 2A 00 DC 05 BE 5C
 ```
 
+### 4.1 下行：摄像头参数请求 `TYPE=0x20`（36 字节）
+
+与 LINK 帧共用 `A5 5A`、`VER=0x01` 和 CRC16。ESP32 按 `byte[3]=TYPE` 选择帧长（`0x10` 取 12B，`0x20` 取 36B），因此两种长度可任意交错。
+
+| 偏移 | 长度 | 字段 | 说明 |
+|---:|---:|---|---|
+| 0 | 2 | SOF | `A5 5A` |
+| 2 | 1 | VER | `0x01` |
+| 3 | 1 | TYPE | `0x20` |
+| 4 | 1 | CMD | `1` GET；`2` SET（预览，不写 NVS）；`3` SAVE（应用并写 NVS）；`4` RESET_DEFAULT（恢复内置当前默认并写 NVS） |
+| 5 | 1 | REQ_SEQ | 请求序号；重试保持同一 `REQ_SEQ`，ESP32 队列与执行层去重 |
+| 6 | 2 | 保留 | 0 |
+| 8 | 16 | CONFIG | 16 字节参数载荷，布局见 4.3 |
+| 24 | 10 | 保留 | 0 |
+| 34 | 2 | CRC16 | 覆盖偏移 2~33，小端 |
+
+ESP32 侧下行解析器每次主循环把 UART RX 环形缓冲读空（最多 8×128B/轮），支持分片、噪声和 CRC 错字节重同步；合法请求进入深度 4 的 FIFO，同 `(REQ_SEQ, CMD)` 已在队列中则去重；队列满丢弃计数增加，由 STM32 可靠请求重试兜底。执行后 ESP32 立即回一帧带 `ACK_VALID` 的 `CAM_STATE`。
+
+### 4.2 上行：摄像头参数状态 `TYPE=0x03`（36 字节）
+
+| 偏移 | 长度 | 字段 | 说明 |
+|---:|---:|---|---|
+| 0 | 2 | SOF | `A5 5A` |
+| 2 | 1 | VER | `0x01` |
+| 3 | 1 | TYPE | `0x03` |
+| 4 | 1 | STATE_FLAGS | bit0 `READY`；bit1 `DIRTY`（当前参数≠最近保存 NVS 值，预览中）；bit2 `CUSTOM`（当前≠内置默认）；bit3 `NVS_OK`；bit4 `ERROR`（最近命令非 OK）；bit5 `ACK_VALID` |
+| 5 | 1 | RESULT | `0` OK；`1` INVALID_ARG；`2` APPLY_FAILED；`3` NVS_FAILED；`4` BAD_CMD；`5` NOT_READY |
+| 6 | 1 | ACK_CMD | 被确认命令；周期广播为 0 |
+| 7 | 1 | ACK_SEQ | 被确认 `REQ_SEQ`；周期广播为 0 |
+| 8 | 2 | REVISION | 实际参数版本号，每次变化加 1 |
+| 10 | 16 | CONFIG | 16 字节参数载荷，驱动回读后的当前值 |
+| 26 | 8 | 保留 | 0 |
+| 34 | 2 | CRC16 | 覆盖偏移 2~33，小端 |
+
+- **即时应答**：处理完每条请求立即发送，带 `ACK_VALID=1` 和对应 `ACK_CMD/ACK_SEQ`。
+- **周期广播**：约每 **500 ms** 主动发送一次，带 `ACK_VALID=0`、`ACK_CMD=0`、`ACK_SEQ=0`。STM32 借此保持在线判断和外部参数变更同步。
+- STM32 解析到 `TYPE=0x03` 后放入独立参数邮箱/FIFO（深度 4），**不更新跟踪邮箱、不置跟踪新帧标志、不刷新跟踪帧年龄**，因此云台 `Track` 新鲜度完全不受参数帧影响。
+
+### 4.3 16 字节 CONFIG 载荷布局
+
+参数结构体类型名为 `camera_params_t`（注意不能叫 `camera_config_t`，后者已被官方 `esp_camera.h` 占用）：
+
+| 载荷偏移 | 长度 | 参数 | 合法范围 / 当前内置默认 |
+|---:|---:|---|---|
+| 0 | 2 | `brightness` int16 | `-3..3`；默认 `+1` |
+| 2 | 2 | `contrast` int16 | `-3..3`；默认 `0` |
+| 4 | 2 | `saturation` int16 | `-4..4`；默认 `0` |
+| 6 | 2 | `ae_level` int16 | `-5..5`；默认 `-3` |
+| 8 | 2 | `aec_value` int16 | `0..1200`（驱动再按 VTS 上限收敛）；仅自动曝光关闭时写寄存器 |
+| 10 | 2 | `agc_gain` int16 | `0..64`（驱动 `set_agc_gain` 范围）；仅自动增益关闭时写寄存器 |
+| 12 | 2 | `wb_mode` int16 | `0` Auto、`1` Sunny（默认）、`2` Cloudy、`3` Office、`4` Home |
+| 14 | 1 | 开关位 | bit0 `exposure_ctrl`（默认1）、bit1 `gain_ctrl`（默认1）、bit2 `whitebal`（默认1）、bit3 `hmirror`（默认0）、bit4 `vflip`（默认1） |
+| 15 | 1 | 保留 | 0（接收方忽略未知高位与保留字节） |
+
+两端 `main/camera/camera_config.c/.h` 与 STM32 `Core/Src|Inc/camera_config.c/.h` 为**字节完全一致的共用纯 C 文件**，负责范围校验、打包/解包和逐字段比较。刻意不开放 `sharpness`：驱动 setter 一次改写 9 个锐化寄存器，无法精确还原本板默认锐化表。
+
+### 4.4 持久化与可靠性约定
+
+- **NVS 存储位置**：ESP32 `nvs` 分区（0x9000，24 KB），命名空间 `cam_cfg`、键 `user_cfg`。记录含 `magic=0x43414D31`、版本、长度与 `camera_params_t`，由 NVS 层负责 CRC 与磨损均衡。
+- **启动顺序**：先执行原有基线配置并保存默认快照，保证摄像头/LCD 出图；随后 `nvs_flash_init()` 并加载合法 `user_cfg`。校验失败或首次未保存则留在默认基线。
+- **预览不擦 Flash**：`CMD=SET` 只写变化的 sensor setter 并回读 `sensor->status`，使 `DIRTY=1`；不写 NVS。
+- **确认才持久化**：`CMD=SAVE` 在应用成功后调用 `nvs_set_blob + nvs_commit`，成功才更新已保存基线并清除 `DIRTY`；NVS 失败返回 `RESULT=3`，`DIRTY` 保持 1。若驱动把手动曝光值按 VTS 收敛，回读和保存的是收敛后的实际值。
+- **恢复默认也持久化**：`CMD=RESET_DEFAULT` 应用内置默认并写入 NVS，因此恢复默认后再次断电仍保持默认，而不是复活旧自定义配置。
+- **STM32 可靠请求**：`SAVE/RESET` 250 ms 未收到匹配 `ACK_VALID + ACK_CMD + ACK_SEQ` 则按**同 `REQ_SEQ`** 重发，最多首发+5 次重发（1.5s 上限），超时上报并自动 GET 重新同步。预览 `SET` 为尽力送达最新整组值（120ms 限速合并），不重试旧值。
+
 ---
 
 ## 5. STM32 接收实现建议
@@ -244,7 +311,7 @@ A5 5A 01 10 04 02 2A 00 DC 05 BE 5C
 
 - USART2 115200 8N1；推荐 RXNE 中断写入 ring buffer，或 DMA Circular + IDLE；不要在 ISR 内做浮点 PID。
 - 主循环从 ring buffer 解析固定长度 36 字节：
-  1. 找连续 `A5 5A`；`VER` 应为 `0x01`，`TYPE` 应为 `0x01/0x02`；
+  1. 找连续 `A5 5A`；`VER` 应为 `0x01`，上行 36 字节 `TYPE` 可为 `0x01/0x02`（跟踪/心跳）或 `0x03`（摄像头状态；进独立参数队列，不进跟踪邮箱）；
   2. 凑齐 36 字节后，用小端读取偏移 34~35 的 CRC，对偏移 2~33 计算 CRC，必须等于 `0x29B1` 校验算法；
   3. CRC 错/版本错时丢弃当前首字节并重新找 `A5 5A`，不要整段清空；
   4. 校验成功后读 `FLAGS`、`SEQ`、`CENTER_X/Y`、`OFFSET_X/Y` 等，写入“最新结果”邮箱；主控制任务只读邮箱，避免解析与 PID 争用数据；

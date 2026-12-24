@@ -12,6 +12,7 @@
 #include <stdint.h>
 
 #include "esp_err.h"
+#include "camera_config.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -44,6 +45,29 @@ esp_err_t camera_service_acquire(camera_service_frame_t *frame);
  * @note 必须在 ESP_OK 的 camera_service_acquire() 之后调用；重复调用为空操作。
  */
 void camera_service_release(void);
+
+/**
+ * @brief 查询当前参数状态快照（主循环上下文调用，均为纯拷贝）。
+ * @param current_out 当前生效参数（可为 NULL）。
+ * @param dirty_out 当前运行参数是否与最近保存的 NVS 用户配置不同（可为 NULL）。
+ * @param custom_out 当前运行参数是否与内置当前基线默认不同（可为 NULL）。
+ * @param nvs_ok_out NVS 是否可用（可为 NULL）。
+ */
+void camera_service_get_settings(camera_params_t *current_out, bool *dirty_out,
+                                 bool *custom_out, bool *nvs_ok_out);
+
+/** @brief 当前配置版本号，每次实际参数变化加 1。 */
+uint16_t camera_service_get_config_revision(void);
+
+/**
+ * @brief 应用参数到 OV3660；persist=true 时同时保存到 ESP32 NVS。
+ * @return CAM_RESULT_* 结果码（可直接填入 CAM_STATE.result_code）。
+ */
+uint8_t camera_service_apply_settings(const camera_params_t *cfg, bool persist,
+                                      camera_params_t *actual_out);
+
+/** @brief 恢复内置基线默认配置（即原固件的亮度/曝光补偿/暖白平衡/翻转等）并持久化。 */
+uint8_t camera_service_restore_defaults(camera_params_t *actual_out);
 
 #ifdef __cplusplus
 }

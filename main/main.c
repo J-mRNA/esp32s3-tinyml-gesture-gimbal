@@ -30,6 +30,7 @@
 #define APP_FRAME_ERROR_DELAY_MS  100u
 #define APP_FRAME_LOG_PERIOD_US   5000000u
 #define APP_GESTURE_CLASSIFY_EVERY 2u
+#define APP_CAM_STATE_PERIOD_MS   500u
 
 static const char *TAG = "app";
 static esp_timer_handle_t s_lvgl_tick;
@@ -167,6 +168,123 @@ static void _log_loop_rate(uint32_t frame_count, int64_t elapsed_us,
              (unsigned long)(render_us_total / (uint64_t)frame_count / 1000ULL));
 }
 
+static void _fill_camera_state(gesture_uart_camera_state_t *state, uint8_t result_code,
+                               bool ack_valid, uint8_t ack_cmd, uint8_t ack_seq)
+{
+    memset(state, 0, sizeof(*state));
+    bool dirty = false;
+    bool custom = false;
+    bool nvs_ok = false;
+    camera_service_get_settings(&state->config, &dirty, &custom, &nvs_ok);
+    state->revision = camera_service_get_config_revision();
+    state->result_code = result_code;
+    state->ack_cmd = ack_valid ? ack_cmd : 0u;
+    state->ack_seq = ack_valid ? ack_seq : 0u;
+    if (nvs_ok) {
+        state->state_flags |= CAM_STATE_FLAG_NVS_OK;
+    }
+    if (dirty) {
+        state->state_flags |= CAM_STATE_FLAG_DIRTY;
+    }
+    if (custom) {
+        state->state_flags |= CAM_STATE_FLAG_CUSTOM;
+    }
+    if (result_code != CAM_RESULT_OK) {
+        state->state_flags |= CAM_STATE_FLAG_ERROR;
+    }
+    if (ack_valid) {
+        state->state_flags |= CAM_STATE_FLAG_ACK_VALID;
+    }
+}
+
+/** @brief 处理 STM32 下行摄像头参数请求，并周期广播当前配置（主循环顶部调用）。 */
+static void _service_camera_link(bool uart_ready, bool camera_ready)
+{
+    static uint32_t last_broadcast_ms = 0;
+    static bool have_last_exec = false;
+    static uint8_t last_seq = 0;
+    static uint8_t last_cmd = 0;
+    static uint8_t last_result = CAM_RESULT_OK;
+    static uint32_t last_exec_ms = 0;
+
+    if (!uart_ready) {
+        return;
+    }
+
+    gesture_uart_camera_cmd_t cmd;
+    unsigned handled = 0;
+    while ((handled < 8u) && gesture_uart_take_camera_cmd(&cmd)) {
+        handled++;
+        const uint32_t now_ms = (uint32_t)(esp_timer_get_time() / 1000LL);
+        uint8_t result = CAM_RESULT_OK;
+
+        const bool duplicate =
+            have_last_exec && (last_seq == cmd.seq) && (last_cmd == cmd.cmd) &&
+            ((now_ms - last_exec_ms) < 2000u);
+
+        if (duplicate) {
+            /* STM32 在应答丢失后重发同 seq/cmd：直接重发最近结果，不重复写 NVS。 */
+            result = last_result;
+        } else {
+            if (cmd.cmd == CAM_CMD_GET) {
+                result = camera_ready ? CAM_RESULT_OK : CAM_RESULT_NOT_READY;
+            } else if (!camera_ready) {
+                result = CAM_RESULT_NOT_READY;
+            } else if (cmd.cmd == CAM_CMD_SET) {
+                result = camera_service_apply_settings(&cmd.config, false, NULL);
+            } else if (cmd.cmd == CAM_CMD_SAVE) {
+                result = camera_service_apply_settings(&cmd.config, true, NULL);
+            } else if (cmd.cmd == CAM_CMD_RESET_DEFAULT) {
+                result = camera_service_restore_defaults(NULL);
+            } else {
+                result = CAM_RESULT_BAD_CMD;
+            }
+            have_last_exec = true;
+            last_seq = cmd.seq;
+            last_cmd = cmd.cmd;
+            last_result = result;
+            last_exec_ms = now_ms;
+        }
+
+        gesture_uart_camera_state_t state;
+        _fill_camera_state(&state, result, true, cmd.cmd, cmd.seq);
+        if (camera_ready) {
+            state.state_flags |= CAM_STATE_FLAG_READY;
+        } else {
+            state.state_flags &= (uint8_t)~CAM_STATE_FLAG_READY;
+        }
+        if (gesture_uart_send_camera_state(&state) != ESP_OK) {
+            ESP_LOGW(TAG, "Camera state TX failed (cmd=%u)", (unsigned)cmd.cmd);
+        }
+        if ((cmd.cmd != CAM_CMD_GET) || (result != CAM_RESULT_OK)) {
+            ESP_LOGI(TAG,
+                     "Camera cfg cmd=%u seq=%u%s result=%u flags=0x%02X rev=%u "
+                     "b=%d c=%d s=%d ael=%d aec=%d agc=%d wb=%d exp/agc/wb=%d%d%d hm/vf=%d%d",
+                     (unsigned)cmd.cmd, (unsigned)cmd.seq, duplicate ? " dup" : "",
+                     (unsigned)result, (unsigned)state.state_flags,
+                     (unsigned)state.revision, (int)state.config.brightness,
+                     (int)state.config.contrast, (int)state.config.saturation,
+                     (int)state.config.ae_level, (int)state.config.aec_value,
+                     (int)state.config.agc_gain, (int)state.config.wb_mode,
+                     (int)state.config.exposure_ctrl, (int)state.config.gain_ctrl,
+                     (int)state.config.whitebal, (int)state.config.hmirror,
+                     (int)state.config.vflip);
+        }
+    }
+
+    const uint32_t now_ms = (uint32_t)(esp_timer_get_time() / 1000LL);
+    if ((now_ms - last_broadcast_ms) >= APP_CAM_STATE_PERIOD_MS) {
+        last_broadcast_ms = now_ms;
+        gesture_uart_camera_state_t state;
+        _fill_camera_state(&state, camera_ready ? CAM_RESULT_OK : CAM_RESULT_NOT_READY,
+                           false, 0, 0);
+        if (camera_ready) {
+            state.state_flags |= CAM_STATE_FLAG_READY;
+        }
+        (void)gesture_uart_send_camera_state(&state);
+    }
+}
+
 void app_main(void)
 {
     camera_ui_t *camera_ui = NULL;
@@ -230,15 +348,18 @@ void app_main(void)
     }
 
     while (true) {
-        if (uart_ready && gesture_uart_poll_rx()) {
-            gesture_uart_link_status_t link_status;
-            gesture_uart_get_link_status(&link_status);
-            ESP_LOGI(TAG,
-                     "UART RX: ack_seq=%u flags=0x%02X cmd=%u stm32_ms=%u rx_frames=%lu",
-                     (unsigned)link_status.ack_seq, (unsigned)link_status.link_flags,
-                     (unsigned)link_status.command, (unsigned)link_status.stm32_uptime_ms,
-                     (unsigned long)link_status.rx_frames);
+        if (uart_ready) {
+            if (gesture_uart_poll_rx()) {
+                gesture_uart_link_status_t link_status;
+                gesture_uart_get_link_status(&link_status);
+                ESP_LOGI(TAG,
+                         "UART RX: ack_seq=%u flags=0x%02X cmd=%u stm32_ms=%u rx_frames=%lu",
+                         (unsigned)link_status.ack_seq, (unsigned)link_status.link_flags,
+                         (unsigned)link_status.command, (unsigned)link_status.stm32_uptime_ms,
+                         (unsigned long)link_status.rx_frames);
+            }
         }
+        _service_camera_link(uart_ready, camera_err == ESP_OK);
         if (camera_err == ESP_OK) {
             int64_t acquire_start_us = esp_timer_get_time();
             esp_err_t err = camera_service_acquire(&frame);

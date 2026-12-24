@@ -20,7 +20,7 @@ ESP-IDF 5.5.2 + ESP32-S3（Freenove ESP32-S3 WROOM，8 MB PSRAM）+ OV3660 + ILI
 - 有手即使没有有效手势也发位置；锁定后单/两帧漏检发 `HAND_VALID=1 + HAND_COASTING=1` 的短时保持框；保持期满才发 `HAND_VALID=0`；摄像头/推理无帧时约每 500 ms 发心跳。STM32 用偏差做 PD/PID，驱动云台让手部框中心回到 `(160,120)`。
 - 同时实现 STM32→ESP32 的 12 字节 LINK 下行解析（ACK_SEQ、READY/TRACKING_ENABLE/ESTOP、COMMAND、STM32 毫秒计数）。
 - 完整字段、FLAGS、坐标公式、CRC、接线、STM32 接收建议和实例帧见 [docs/gesture_uart_protocol.md](docs/gesture_uart_protocol.md)。
-- 实机已烧录并验证：复位后打印首帧 `UART TX tracking ... target=(160,120)`，并持续收到 STM32 的合法下行 ACK（`flags=0x01 cmd=0`，自动 ACK 固定 READY；菜单开 Track 时会额外发一帧 `flags=0x03 cmd=1`）。STM32 侧源码位于相邻的 `AI STM32/test/Core/Src/Track.c`；其 COAST 继续控制、重新捕获首帧 D 项归零已同步实现。
+- 实机已烧录并验证：复位后打印首帧 `UART TX tracking ... target=(160,120)`，并持续收到 STM32 的合法下行 ACK（菜单开 Track 时会额外发一帧 `flags=0x03 cmd=1`）。早期自动 ACK 固定 READY，2026-12-24 已修正为保留最近一次 `TRACKING_ENABLE` 位，详见下方“摄像头参数菜单与掉电保存”。STM32 侧源码位于相邻的 `AI STM32/test/Core/Src/Track.c`；其 COAST 继续控制、重新捕获首帧 D 项归零已同步实现。
 
 ## 当前功能
 
@@ -41,7 +41,7 @@ ESP-IDF 5.5.2 + ESP32-S3（Freenove ESP32-S3 WROOM，8 MB PSRAM）+ OV3660 + ILI
 - `LIVE` + 有效手势 `ONE 92%`：[docs/camera_ui_live_hostrender.png](docs/camera_ui_live_hostrender.png)。取景画面用板载采集的 `手势数据集/raw/one/one_000008.jpg` 真帧；`HAND SCORE 73%`、框 `(78,121,121×119)` 来自该帧元数据，分类分数 `92%` 是排版示例注入值，不是本轮识别成绩。
 - `OFFLINE` 占位：[docs/camera_ui_preview.png](docs/camera_ui_preview.png)。
 - `ERROR` 占位：[docs/camera_ui_error_hostrender.png](docs/camera_ui_error_hostrender.png)。
-- 界面重设计阶段日志：[docs/ui_redesign_boot.log](docs/ui_redesign_boot.log)。加入轨迹增强后的最终固件为 `3,533,712 B`，SHA-256 `2782B4F74CB55FCE2A5983D6069FAC519FAA9928D0009C1DDE8DED64FBFF9C39`，最终日志 [docs/hand_tracker_final_boot.log](docs/hand_tracker_final_boot.log)。
+- 界面重设计阶段日志：[docs/ui_redesign_boot.log](docs/ui_redesign_boot.log)。加入轨迹增强后的阶段固件为 `3,533,712 B`，SHA-256 `2782B4F74CB55FCE2A5983D6069FAC519FAA9928D0009C1DDE8DED64FBFF9C39`，该阶段日志 [docs/hand_tracker_final_boot.log](docs/hand_tracker_final_boot.log)。加入摄像头参数菜单与 NVS 保存后的当前最终固件见下方“摄像头参数菜单与掉电保存”。
 
 ## 手部追踪连续性增强（2026-12-24 下午）
 
@@ -62,6 +62,18 @@ ESP-IDF 5.5.2 + ESP32-S3（Freenove ESP32-S3 WROOM，8 MB PSRAM）+ OV3660 + ILI
 - 连续有效跟踪期间中心相邻帧位移（测量间隔 ≤500 ms）均值 9.6 px、中位 6.1 px、最大 53.2 px，无 >60 px 的中心跳变；定位未中断。
 - 最终定版固件关闭逐帧 trace（仅留起轨/COAST/重获/失锁事件、每 5 s 计数）。无手稳态 5.4 fps、render 52 ms；首次 AI 后内部 RAM 空闲 `100,815 B`、最大连续块 `31,744 B`、PSRAM `3,455,144 B`（比界面版多占约 228 B 内部 RAM）。最终 boot 日志见 [docs/hand_tracker_final_boot.log](docs/hand_tracker_final_boot.log)。
 - **未覆盖/边界**：实机测试中手势标签多为 `no_gesture`（握拳），跟踪位置仍持续更新，符合“位置与分类解耦”。抓日志期间 STM32 的菜单 Track 未打开（自动 ACK 恒为 `READY 0x01`，未见菜单发送的 `flags=0x03 cmd=1`），所以舵机实际机械跟随的体感、以及串口上 `HAND_COASTING` 帧被 STM32 控制环消费的动态未在本轮直接观测；两端代码与真实 `Track.c` 主机行为测试通过，待用户打开 Track 后做最终机械验证。本轮没有加入卡尔曼/One-Euro 平滑，也没有重训模型；中心轨迹仍有框抖动可作下一阶段优化。
+
+## 摄像头参数菜单与掉电保存（2026-12-24）
+
+STM32 OLED 菜单新增 **设置 → 摄像头**，可调曝光/增益、色彩/白平衡和方向共 12 项 OV3660 参数；完整按键说明、默认值表和实现细节见 [AI STM32/test/docs/CAMERA_SETTINGS.md](../AI%20STM32/test/docs/CAMERA_SETTINGS.md)。
+
+- **ESP32 参数模型**：新增 `main/camera/camera_config.c/.h`（与 STM32 共用、字节一致的纯 C 模型）。可调：亮度 `-3..3`（默认 `+1`）、对比度 `-3..3`（默认 `0`）、饱和度 `-4..4`（默认 `0`）、曝光补偿 `-5..5`（默认 `-3`）、手动曝光值 `0..1200`、增益值 `0..64`、白平衡预设 `0..4`（默认 `1` Sunny），以及自动曝光/自动增益/白平衡开关/水平镜像/垂直翻转 5 个开关。默认值取改造前原固件基线；手动曝光/增益仅在对应自动模式关闭时写寄存器。
+- **NVS 掉电保存**：用户配置写入 ESP32 内部 Flash 的 `nvs` 分区（命名空间 `cam_cfg`、键 `user_cfg`，含 magic/版本/范围校验）。数值编辑器里的 `SET` 仅实时预览、不擦写 Flash；按“确定”才 `SAVE` 并 `nvs_commit`，写失败返回错误且不清除 `DIRTY`。上电先按默认基线出图，再加载合法 NVS 用户配置。点“恢复默认配置”会恢复内置基线**并持久化**，下次重启仍保持默认。
+- **双向 UART 扩展**：新增 36B `TYPE=0x03` 摄像头状态（即时应答 + 约 500ms 周期广播）和 36B `TYPE=0x20` 摄像头请求（GET/SET/SAVE/RESET_DEFAULT），沿用 `VER=0x01` 与 CRC16；原 12B LINK、36B 跟踪帧不变。STM32 对 `SAVE/RESET` 以同一 `REQ_SEQ` 每 250ms 重发（最多 1 首发 + 5 重发），ESP32 队列/执行层去重，避免重复写 NVS。摄像头状态进独立邮箱，不刷新跟踪帧年龄，不影响 `Track`。
+- **顺手修正自动 ACK**：STM32 自动 LINK ACK 现保留最近一次手动 `TRACKING_ENABLE` 位，避免菜单打开 Track 后被下一帧自动 ACK 的固定 `0x01` 覆盖；自动 ACK 的 `COMMAND` 仍为 0，不重复触发动作。
+- **当前最终固件**：app **3,556,816 B**，SHA-256 `C71088EE1F6183F746D8F7DE8696975F5EFE2546FD2FF03C87521AB83C2870B4`；已 `idf.py flash COM3` 烧录并 Hash verified。正常启动日志 [docs/camera_settings_boot.log](docs/camera_settings_boot.log)：OV3660 320×240、LCD 初始化与 TFT 预览保留，稳态 **5.4 fps / render 52 ms**，首次 AI 后内部 RAM 空闲约 `99 KB`、PSRAM 空闲约 `3.38 MB`，UART `tx_err=0 crc_err=0 format_err=0`。
+- **真机 NVS 断电恢复验证**：用临时 STM32 自动联调固件经真实串口操作 ESP32 正式固件，并通过两次真实 ESP32 硬复位验证：预览 `亮度=2/对比度=1` → 保存 → **重启仍为 2/1**（日志 `Loaded camera user profile from NVS (custom=1)`）→ 恢复默认 → **再次重启仍为默认**（`custom=0`），最终 `pass_bits=0x3F`、`error_code=0`；三次启动均正常出图。原始串口记录 [docs/camera_nvs_hardware_e2e.log](docs/camera_nvs_hardware_e2e.log)。测试后 STM32 已刷回正式菜单固件，当前板上运行正式版本。
+- **验证边界**：物理按键未由我隔空按压；三键交互由主机链接真实 KK_UI/KK_OLED/`kk_ui_app.c`/`CamSettings.c` 的输入仿真覆盖，板载 OLED 显存确认在刷新（`oled_initialized=1`、非零像素 1,138 个）。实际按键手感和 TFT 画面的主观观感仍需你现场确认。
 
 ## 引脚
 

@@ -7,9 +7,12 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <string.h>
 
 #include "esp_camera.h"
 #include "esp_log.h"
+#include "nvs.h"
+#include "nvs_flash.h"
 
 /* Freenove FNK0085 官方 Cam Pin 表（CAM_* / CSI_*）。 */
 #define CAMERA_SERVICE_PIN_PWDN   (-1)
@@ -38,6 +41,25 @@ static const char *TAG = "camera_service";
 static bool s_initialized;
 static camera_fb_t *s_active_fb;
 
+#define CAMERA_NVS_NAMESPACE "cam_cfg"
+#define CAMERA_NVS_KEY_USER  "user_cfg"
+#define CAMERA_NVS_MAGIC     0x43414D31u  /* "CAM1" */
+#define CAMERA_NVS_VERSION   1u
+
+typedef struct {
+    uint32_t magic;
+    uint16_t version;
+    uint16_t reserved;
+    camera_params_t config;
+} camera_nvs_record_t;
+
+static camera_params_t s_default_cfg;
+static camera_params_t s_current_cfg;
+static camera_params_t s_saved_cfg;
+static uint16_t s_config_revision = 1;
+static bool s_settings_ready;
+static bool s_nvs_ok;
+
 typedef int (*sensor_setting_fn_t)(sensor_t *sensor, int value);
 
 static void _apply_sensor_setting(sensor_t *sensor, sensor_setting_fn_t setter,
@@ -45,6 +67,7 @@ static void _apply_sensor_setting(sensor_t *sensor, sensor_setting_fn_t setter,
 {
     int result;
 
+    (void)name;  /* 在启用 ESP_LOG 的构建中用于打印失败项名称 */
     if (setter == NULL) {
         return;
     }
@@ -74,6 +97,309 @@ static void _configure_ov3660(sensor_t *sensor)
     _apply_sensor_setting(sensor, sensor->set_wb_mode, 1, "wb_mode");
 }
 
+static int16_t _clamp_i16(int value, int16_t lo, int16_t hi)
+{
+    if (value < lo) {
+        return lo;
+    }
+    if (value > hi) {
+        return hi;
+    }
+    return (int16_t)value;
+}
+
+static uint8_t _run_setter(sensor_t *sensor, sensor_setting_fn_t setter, int value,
+                           const char *name)
+{
+    (void)name;
+    if (setter == NULL) {
+        return CAM_RESULT_APPLY_FAILED;
+    }
+    const int ret = setter(sensor, value);
+    if (ret != 0) {
+        ESP_LOGW(TAG, "%s(%d) failed: %d", name, value, ret);
+        return CAM_RESULT_APPLY_FAILED;
+    }
+    return CAM_RESULT_OK;
+}
+
+/**
+ * @brief 按依赖顺序把目标参数应用到 sensor；prev=NULL 表示全量基线初始化，
+ *        否则只调用发生变化的 setter。自动模式开启时不写对应手动曝光/增益寄存器，
+ *        让硬件 AEC/AGC 保持连续收敛。
+ */
+static uint8_t _apply_to_sensor(sensor_t *sensor, const camera_params_t *target,
+                                const camera_params_t *prev)
+{
+    const bool full = (prev == NULL);
+    uint8_t result = CAM_RESULT_OK;
+
+    const bool exp_changed = full || (target->exposure_ctrl != prev->exposure_ctrl);
+    if (exp_changed) {
+        if (_run_setter(sensor, sensor->set_exposure_ctrl, target->exposure_ctrl,
+                        "set_exposure_ctrl") != CAM_RESULT_OK) {
+            result = CAM_RESULT_APPLY_FAILED;
+        }
+    }
+    if (!target->exposure_ctrl &&
+        (full || exp_changed || (target->aec_value != prev->aec_value))) {
+        if (_run_setter(sensor, sensor->set_aec_value, target->aec_value,
+                        "set_aec_value") != CAM_RESULT_OK) {
+            result = CAM_RESULT_APPLY_FAILED;
+        }
+    }
+
+    const bool gain_changed = full || (target->gain_ctrl != prev->gain_ctrl);
+    if (gain_changed) {
+        if (_run_setter(sensor, sensor->set_gain_ctrl, target->gain_ctrl,
+                        "set_gain_ctrl") != CAM_RESULT_OK) {
+            result = CAM_RESULT_APPLY_FAILED;
+        }
+    }
+    if (!target->gain_ctrl &&
+        (full || gain_changed || (target->agc_gain != prev->agc_gain))) {
+        if (_run_setter(sensor, sensor->set_agc_gain, target->agc_gain,
+                        "set_agc_gain") != CAM_RESULT_OK) {
+            result = CAM_RESULT_APPLY_FAILED;
+        }
+    }
+
+    if ((full || (target->whitebal != prev->whitebal)) &&
+        _run_setter(sensor, sensor->set_whitebal, target->whitebal,
+                    "set_whitebal") != CAM_RESULT_OK) {
+        result = CAM_RESULT_APPLY_FAILED;
+    }
+    if ((full || (target->wb_mode != prev->wb_mode)) &&
+        _run_setter(sensor, sensor->set_wb_mode, target->wb_mode,
+                    "set_wb_mode") != CAM_RESULT_OK) {
+        result = CAM_RESULT_APPLY_FAILED;
+    }
+
+    if ((full || (target->brightness != prev->brightness)) &&
+        _run_setter(sensor, sensor->set_brightness, target->brightness,
+                    "set_brightness") != CAM_RESULT_OK) {
+        result = CAM_RESULT_APPLY_FAILED;
+    }
+    if ((full || (target->contrast != prev->contrast)) &&
+        _run_setter(sensor, sensor->set_contrast, target->contrast,
+                    "set_contrast") != CAM_RESULT_OK) {
+        result = CAM_RESULT_APPLY_FAILED;
+    }
+    if ((full || (target->saturation != prev->saturation)) &&
+        _run_setter(sensor, sensor->set_saturation, target->saturation,
+                    "set_saturation") != CAM_RESULT_OK) {
+        result = CAM_RESULT_APPLY_FAILED;
+    }
+    if ((full || (target->ae_level != prev->ae_level)) &&
+        _run_setter(sensor, sensor->set_ae_level, target->ae_level,
+                    "set_ae_level") != CAM_RESULT_OK) {
+        result = CAM_RESULT_APPLY_FAILED;
+    }
+
+    if ((full || (target->hmirror != prev->hmirror)) &&
+        _run_setter(sensor, sensor->set_hmirror, target->hmirror,
+                    "set_hmirror") != CAM_RESULT_OK) {
+        result = CAM_RESULT_APPLY_FAILED;
+    }
+    if ((full || (target->vflip != prev->vflip)) &&
+        _run_setter(sensor, sensor->set_vflip, target->vflip,
+                    "set_vflip") != CAM_RESULT_OK) {
+        result = CAM_RESULT_APPLY_FAILED;
+    }
+    return result;
+}
+
+/** @brief 以请求目标为骨架，用驱动回读的 sensor->status 覆盖实际写入成功的参数。 */
+static void _readback_config(sensor_t *sensor, const camera_params_t *requested,
+                             camera_params_t *actual)
+{
+    *actual = *requested;
+    const camera_status_t *st = &sensor->status;
+    actual->brightness = st->brightness;
+    actual->contrast = st->contrast;
+    actual->saturation = st->saturation;
+    actual->ae_level = st->ae_level;
+    actual->wb_mode = (int16_t)st->wb_mode;
+    actual->exposure_ctrl = st->aec ? 1 : 0;
+    actual->gain_ctrl = st->agc ? 1 : 0;
+    actual->whitebal = st->awb ? 1 : 0;
+    actual->hmirror = st->hmirror ? 1 : 0;
+    actual->vflip = st->vflip ? 1 : 0;
+    if (!actual->exposure_ctrl) {
+        actual->aec_value = _clamp_i16((int)st->aec_value, 0, 1200);
+    }
+    if (!actual->gain_ctrl) {
+        actual->agc_gain = _clamp_i16(st->agc_gain, 0, 64);
+    }
+}
+
+static bool _nvs_init_once(void)
+{
+    esp_err_t err = nvs_flash_init();
+    if ((err == ESP_ERR_NVS_NO_FREE_PAGES) || (err == ESP_ERR_NVS_NEW_VERSION_FOUND)) {
+        ESP_LOGW(TAG, "NVS needs erase: %s", esp_err_to_name(err));
+        err = nvs_flash_erase();
+        if (err == ESP_OK) {
+            err = nvs_flash_init();
+        }
+    }
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "nvs_flash_init failed: %s", esp_err_to_name(err));
+        return false;
+    }
+    return true;
+}
+
+static bool _nvs_load_user(camera_params_t *cfg)
+{
+    if (!s_nvs_ok) {
+        return false;
+    }
+    nvs_handle_t handle;
+    if (nvs_open(CAMERA_NVS_NAMESPACE, NVS_READONLY, &handle) != ESP_OK) {
+        return false;  /* 首次上电尚未保存用户配置是正常情况 */
+    }
+    camera_nvs_record_t rec;
+    memset(&rec, 0, sizeof(rec));
+    size_t len = sizeof(rec);
+    const esp_err_t err = nvs_get_blob(handle, CAMERA_NVS_KEY_USER, &rec, &len);
+    nvs_close(handle);
+    if ((err != ESP_OK) || (len != sizeof(rec)) ||
+        (rec.magic != CAMERA_NVS_MAGIC) || (rec.version != CAMERA_NVS_VERSION)) {
+        return false;
+    }
+    if (!camera_config_is_valid(&rec.config)) {
+        ESP_LOGW(TAG, "Ignoring out-of-range camera config in NVS");
+        return false;
+    }
+    *cfg = rec.config;
+    return true;
+}
+
+static bool _nvs_save_user(const camera_params_t *cfg)
+{
+    if (!s_nvs_ok) {
+        return false;
+    }
+    camera_nvs_record_t rec;
+    memset(&rec, 0, sizeof(rec));
+    rec.magic = CAMERA_NVS_MAGIC;
+    rec.version = CAMERA_NVS_VERSION;
+    rec.config = *cfg;
+
+    nvs_handle_t handle;
+    esp_err_t err = nvs_open(CAMERA_NVS_NAMESPACE, NVS_READWRITE, &handle);
+    if (err != ESP_OK) {
+        return false;
+    }
+    err = nvs_set_blob(handle, CAMERA_NVS_KEY_USER, &rec, sizeof(rec));
+    if (err == ESP_OK) {
+        err = nvs_commit(handle);
+    }
+    nvs_close(handle);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "NVS save failed: %s", esp_err_to_name(err));
+        return false;
+    }
+    return true;
+}
+
+static void _build_default_cfg(sensor_t *sensor)
+{
+    /* 当前固件原有 _configure_ov3660 的 6 项固定配置；其余开关取当前驱动状态，
+     * 手动参数预置值取启动时回读并限制在合法范围，自动模式下不会覆写自动调节。 */
+    camera_params_t def;
+    memset(&def, 0, sizeof(def));
+    def.brightness = 1;
+    def.contrast = 0;
+    def.saturation = 0;
+    def.ae_level = -3;
+    def.aec_value = _clamp_i16((int)sensor->status.aec_value, 0, 1200);
+    def.agc_gain = _clamp_i16(sensor->status.agc_gain, 0, 64);
+    def.wb_mode = 1;  /* Sunny 暖白平衡预设 */
+    def.exposure_ctrl = sensor->status.aec ? 1 : 0;
+    def.gain_ctrl = sensor->status.agc ? 1 : 0;
+    def.whitebal = sensor->status.awb ? 1 : 0;
+    def.hmirror = 0;
+    def.vflip = 1;
+    camera_config_clamp(&def);
+    s_default_cfg = def;
+}
+
+static uint8_t _apply_and_track(const camera_params_t *target, bool persist)
+{
+    sensor_t *sensor = esp_camera_sensor_get();
+    if (!s_settings_ready || (sensor == NULL)) {
+        return CAM_RESULT_NOT_READY;
+    }
+    if (!camera_config_is_valid(target)) {
+        return CAM_RESULT_INVALID_ARG;
+    }
+
+    const camera_params_t before = s_current_cfg;
+    camera_params_t actual;
+    const uint8_t apply_res = _apply_to_sensor(sensor, target, &s_current_cfg);
+    _readback_config(sensor, target, &actual);
+    s_current_cfg = actual;
+    if (!camera_config_equal(&before, &actual)) {
+        s_config_revision++;
+    }
+    if (apply_res != CAM_RESULT_OK) {
+        return apply_res;
+    }
+    if (persist) {
+        if (!_nvs_save_user(&actual)) {
+            return CAM_RESULT_NVS_FAILED;
+        }
+        s_saved_cfg = actual;
+    }
+    return CAM_RESULT_OK;
+}
+
+void camera_service_get_settings(camera_params_t *current_out, bool *dirty_out,
+                                 bool *custom_out, bool *nvs_ok_out)
+{
+    if (current_out != NULL) {
+        *current_out = s_current_cfg;
+    }
+    if (dirty_out != NULL) {
+        *dirty_out = s_settings_ready && !camera_config_equal(&s_current_cfg, &s_saved_cfg);
+    }
+    if (custom_out != NULL) {
+        *custom_out = s_settings_ready && !camera_config_equal(&s_current_cfg, &s_default_cfg);
+    }
+    if (nvs_ok_out != NULL) {
+        *nvs_ok_out = s_nvs_ok;
+    }
+}
+
+uint16_t camera_service_get_config_revision(void)
+{
+    return s_config_revision;
+}
+
+uint8_t camera_service_apply_settings(const camera_params_t *cfg, bool persist,
+                                      camera_params_t *actual_out)
+{
+    if (cfg == NULL) {
+        return CAM_RESULT_INVALID_ARG;
+    }
+    const uint8_t res = _apply_and_track(cfg, persist);
+    if (actual_out != NULL) {
+        *actual_out = s_current_cfg;
+    }
+    return res;
+}
+
+uint8_t camera_service_restore_defaults(camera_params_t *actual_out)
+{
+    const uint8_t res = _apply_and_track(&s_default_cfg, true);
+    if (actual_out != NULL) {
+        *actual_out = s_current_cfg;
+    }
+    return res;
+}
+
 /**
  * @brief 把 OV3660 当前配置输出的 BGR565 大端像素转换为 LVGL 的 RGB565 小端像素。
  *
@@ -95,7 +421,7 @@ static void _convert_bgr565_to_rgb565(uint16_t *pixels, size_t pixel_count)
 
 esp_err_t camera_service_init(void)
 {
-    camera_config_t config = {
+    camera_config_t config = {   /* esp32-camera 官方采集配置结构 */
         .pin_pwdn = CAMERA_SERVICE_PIN_PWDN,
         .pin_reset = CAMERA_SERVICE_PIN_RESET,
         .pin_xclk = CAMERA_SERVICE_PIN_XCLK,
@@ -148,6 +474,33 @@ esp_err_t camera_service_init(void)
     ESP_LOGI(TAG, "Camera PID=0x%04x, QVGA RGB565, XCLK=%d Hz, PSRAM frame buffer",
              sensor->id.PID, CAMERA_SERVICE_XCLK_HZ);
     _configure_ov3660(sensor);
+    _build_default_cfg(sensor);
+    s_settings_ready = true;
+    (void)_apply_to_sensor(sensor, &s_default_cfg, NULL);
+    _readback_config(sensor, &s_default_cfg, &s_current_cfg);
+    s_saved_cfg = s_current_cfg;
+
+    s_nvs_ok = _nvs_init_once();
+    camera_params_t saved_user;
+    if (s_nvs_ok && _nvs_load_user(&saved_user)) {
+        const uint8_t load_res = _apply_and_track(&saved_user, false);
+        if (load_res == CAM_RESULT_OK) {
+            s_saved_cfg = s_current_cfg;
+            ESP_LOGI(TAG, "Loaded camera user profile from NVS (custom=%d)",
+                     camera_config_equal(&s_current_cfg, &s_default_cfg) ? 0 : 1);
+        } else {
+            ESP_LOGW(TAG, "Applying NVS camera profile failed: %u", load_res);
+        }
+    }
+    ESP_LOGI(TAG,
+             "Camera defaults snapshot: b=%d c=%d s=%d ael=%d aec=%d agc=%d wb=%d "
+             "flags=%d%d%d%d%d nvs=%d",
+             (int)s_default_cfg.brightness, (int)s_default_cfg.contrast,
+             (int)s_default_cfg.saturation, (int)s_default_cfg.ae_level,
+             (int)s_default_cfg.aec_value, (int)s_default_cfg.agc_gain,
+             (int)s_default_cfg.wb_mode, (int)s_default_cfg.exposure_ctrl,
+             (int)s_default_cfg.gain_ctrl, (int)s_default_cfg.whitebal,
+             (int)s_default_cfg.hmirror, (int)s_default_cfg.vflip, s_nvs_ok ? 1 : 0);
     s_initialized = true;
     return ESP_OK;
 }
