@@ -34,8 +34,8 @@
 - ASCII 工作副本：`D:\esp_src\AI_ESP32_build`
 - 构建目录：`D:\esp_build\AI_ESP32_gesture_ascii2`
 - 最终 app：`docs/AI_ESP32_gesture_fw.bin`
-- 最终 app 大小：**3,506,016 B（3.34 MiB）**，10 MiB factory 分区剩余 **67%**
-- 最终固件 SHA-256：`07B9DEE00B1F12EF3CE26AFA04C8EA0BEE252B466E42EE667C76333BCDD0E578`
+- 当前 app 大小（含 UART 跟踪输出）：**3,528,272 B（3.37 MiB）**，10 MiB factory 分区剩余 **66%**
+- 当前固件 SHA-256：`222B5E2370B734AB1B7772683F60C12AFB2203D596E55EFE4F097265F96016B1`
 
 烧录命令（ESP-IDF 5.5.2，COM3）：
 
@@ -140,7 +140,7 @@ ESP32-S3 端 TinyML 手势识别链路已经打通：官方模型可加载、可
 | `docs/gesture_live_test_multidet.log` | 多候选框版本的实时 one/five 日志：five 连续 87%～100%，one 85% 一次 |
 | `docs/gesture_verifier_boot.log` | 加载自训练校验模型的最终固件启动、内存与帧率日志 |
 | `docs/gesture_verifier_embedded_test.log` | 最终固件在 6 张代表性 one 帧上完整推理，6/6 被校验模型恢复为 one |
-| `docs/AI_ESP32_gesture_fw.bin` | 最终固件（官方 top11 + 自训练 one 校验兜底，3,506,016 B） |
+| `docs/AI_ESP32_gesture_fw.bin` | 当前构建固件（官方 top11 + one 校验兜底 + UART 跟踪输出，3,528,272 B；待板子重连后烧录验证） |
 
 ## 10. 板载数据训练与 `one` 校验模型（用户确认数据后补充）
 
@@ -153,3 +153,12 @@ ESP32-S3 端 TinyML 手势识别链路已经打通：官方模型可加载、可
 - 最终固件在 ESP32-S3 上对 6 张代表性保存帧执行完整链路：`#011` 0.874、`#027` 0.547、`#078` 0.706、`#006` 0.693、`#020` 0.928、`#007` 0.731，**6/6 最终手势均为 `one`**；校验模型耗时约 63 ms。
 - 最终固件内存/性能：无手 5.3 fps；手部检测约 125 ms、官方分类约 71 ms、校验模型约 63 ms（仅触发时）；内部 RAM 空闲 107,183 B、最大连续块 31,744 B，PSRAM 空闲 3,466,240 B。
 - **边界**：实测验证的是已保存的 96 张近似静态帧及 6 张嵌入式端到端；未验证真实自然放松手型 `no_gesture` 的误触发率，也未让用户对最终固件重新实时比画。训练脚本/ONNX/量化文件保存在 `手势数据集/training/`，审阅图册/CSV 在 `手势数据集/review/`。
+
+## 11. UART 跟踪输出与双向链路（2026-12-24）
+
+- 新增 `main/uart/gesture_uart.c/.h`，ESP32-S3 使用 UART1，115200 8N1，3.3 V TTL：GPIO1=TX→STM32 RX，GPIO2=RX←STM32 TX，两板共地。选择非 Strapping、非摄像头/TFT 占用的 GPIO1/2；GPIO2 兼板载 LED，RX 空闲高可能点亮 LED。
+- 上行跟踪帧固定 36 B：`A5 5A`、版本、类型、FLAGS、GESTURE_ID/CONF、HAND_SCORE、SEQ、CENTER_X/Y、带符号 OFFSET_X/Y（‰）、框宽高、320×240、目标160/120、毫秒时间戳、CRC16/CCITT-FALSE。中心 `(box_x+box_w/2, box_y+box_h/2)`；`OFFSET_X=(cx-160)*1000/160`，`OFFSET_Y=(cy-120)*1000/120`，右/下为正，供 STM32 直接做 PD/PID 回中。
+- 每帧发送（包括无手帧 `HAND_VALID=0`）；约每 500 ms 无帧时发心跳；FLAGS 包含 `HAND_VALID/GESTURE_VALID/VERIFIER_USED/HAND_CENTERED`。
+- 下行 LINK 帧固定 12 B：READY/TRACKING_ENABLE/ESTOP 标志、COMMAND、ACK_SEQ、STM32 毫秒低 16 位、CRC16；ESP32 主循环非阻塞轮询解析并统计 RX/CRC/格式错误。
+- 协议说明：[gesture_uart_protocol.md](gesture_uart_protocol.md)，含接线、字段表、坐标公式、CRC、A~G 实例帧、STM32 HAL/USART2 接收建议和控制方向标定。
+- 本轮构建通过、无新增编译警告，固件已归档。**板子在最后烧录时 COM3/CH343 已从系统断开，UART 版固件尚未完成实机烧录和串口波形验证**；待板子重新连接后需烧录并确认 `UART1 ... TX=GPIO1 RX=GPIO2` 与首帧 `UART TX tracking` 日志。STM32 工程本轮未修改。

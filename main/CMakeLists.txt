@@ -3,10 +3,12 @@ idf_component_register(
          "ui/camera_ui.c"
          "camera/camera_service.c"
          "gesture/gesture_service.cpp"
+         "uart/gesture_uart.c"
     INCLUDE_DIRS "."
                  "ui"
                  "camera"
                  "gesture"
-    REQUIRES LVGL hand_gesture_recognition
+                 "uart"
+    REQUIRES LVGL hand_gesture_recognition esp_driver_uart
     EMBED_FILES "gesture/one_verifier_cnn.espdl"
 )

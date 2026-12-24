@@ -21,6 +21,7 @@
 #include "camera_service.h"
 #include "camera_ui.h"
 #include "gesture_service.h"
+#include "gesture_uart.h"
 #include "lv_port_disp.h"
 #include "lvgl/lvgl.h"
 
@@ -32,6 +33,32 @@
 
 static const char *TAG = "app";
 static esp_timer_handle_t s_lvgl_tick;
+
+static uint8_t _percent_from_unit(float value)
+{
+    int percent = (int)(value * 100.0f + 0.5f);
+    if (percent < 0) {
+        return 0;
+    }
+    if (percent > 100) {
+        return 100;
+    }
+    return (uint8_t)percent;
+}
+
+static int16_t _offset_permille(uint16_t value, uint16_t target)
+{
+    if (target == 0) {
+        return 0;
+    }
+    int32_t offset = ((int32_t)value - (int32_t)target) * 1000 / (int32_t)target;
+    if (offset > 1000) {
+        offset = 1000;
+    } else if (offset < -1000) {
+        offset = -1000;
+    }
+    return (int16_t)offset;
+}
 
 static void _log_memory(const char *stage)
 {
@@ -147,11 +174,15 @@ void app_main(void)
     esp_err_t camera_err;
     bool preview_ready = false;
     bool ai_ready = false;
+    bool uart_ready = false;
+    bool uart_first_tx_logged = false;
     bool ai_first_inference_done = false;
     bool last_gesture_valid = false;
     bool last_hand_present = false;
     char last_gesture_name[GESTURE_SERVICE_NAME_MAX] = "no_hand";
     float last_gesture_score = 0.0f;
+    int last_gesture_id = -1;
+    bool last_gesture_verifier_used = false;
     uint32_t ai_frame_index = 0;
     uint32_t classify_count = 0;
     uint32_t frame_count = 0;
@@ -160,9 +191,19 @@ void app_main(void)
     uint64_t ai_us_total = 0;
     uint64_t detect_us_total = 0;
     uint64_t classify_us_total = 0;
+    uint32_t uart_tx_count = 0;
+    uint32_t uart_tx_errors = 0;
+    uint32_t last_heartbeat_ms = 0;
     int64_t rate_window_start_us = esp_timer_get_time();
 
     ESP_ERROR_CHECK(_app_ui_init(&camera_ui));
+
+    esp_err_t uart_err = gesture_uart_init();
+    if (uart_err == ESP_OK) {
+        uart_ready = true;
+    } else {
+        ESP_LOGE(TAG, "Gesture UART init failed: %s", esp_err_to_name(uart_err));
+    }
 
     _log_memory("After display init / before camera");
     camera_err = camera_service_init();
@@ -183,6 +224,15 @@ void app_main(void)
     }
 
     while (true) {
+        if (uart_ready && gesture_uart_poll_rx()) {
+            gesture_uart_link_status_t link_status;
+            gesture_uart_get_link_status(&link_status);
+            ESP_LOGI(TAG,
+                     "UART RX: ack_seq=%u flags=0x%02X cmd=%u stm32_ms=%u rx_frames=%lu",
+                     (unsigned)link_status.ack_seq, (unsigned)link_status.link_flags,
+                     (unsigned)link_status.command, (unsigned)link_status.stm32_uptime_ms,
+                     (unsigned long)link_status.rx_frames);
+        }
         if (camera_err == ESP_OK) {
             int64_t acquire_start_us = esp_timer_get_time();
             esp_err_t err = camera_service_acquire(&frame);
@@ -222,6 +272,8 @@ void app_main(void)
                                         sizeof(last_gesture_name) - 1u);
                                 last_gesture_name[sizeof(last_gesture_name) - 1u] = '\0';
                                 last_gesture_score = ai_result.score;
+                                last_gesture_id = ai_result.gesture_id;
+                                last_gesture_verifier_used = ai_result.verifier_used;
                                 last_gesture_valid = true;
                                 classify_count++;
                                 ESP_LOGI(TAG,
@@ -252,6 +304,8 @@ void app_main(void)
                             }
                             last_gesture_valid = false;
                             last_gesture_score = 0.0f;
+                            last_gesture_id = -1;
+                            last_gesture_verifier_used = false;
                             strncpy(last_gesture_name, "no_hand", sizeof(last_gesture_name) - 1u);
                             last_gesture_name[sizeof(last_gesture_name) - 1u] = '\0';
                         }
@@ -273,6 +327,74 @@ void app_main(void)
                                                : 0.0f;
                         if (!camera_ui_set_gesture_result(camera_ui, &ui_gesture)) {
                             ESP_LOGW(TAG, "Unable to update gesture UI");
+                        }
+
+                        if (uart_ready) {
+                            gesture_uart_tracking_t tx = {0};
+                            tx.frame_w = frame.width;
+                            tx.frame_h = frame.height;
+                            tx.target_x = (uint16_t)(frame.width / 2u);
+                            tx.target_y = (uint16_t)(frame.height / 2u);
+                            tx.timestamp_ms = (uint32_t)(esp_timer_get_time() / 1000LL);
+                            if (ai_result.hand_found) {
+                                const uint16_t cx =
+                                    (uint16_t)(ai_result.box_x + (ai_result.box_w / 2));
+                                const uint16_t cy =
+                                    (uint16_t)(ai_result.box_y + (ai_result.box_h / 2));
+                                const int16_t offset_x = _offset_permille(cx, tx.target_x);
+                                const int16_t offset_y = _offset_permille(cy, tx.target_y);
+                                const bool gesture_valid =
+                                    (last_gesture_id >= 0) && (last_gesture_id != 7) &&
+                                    (last_gesture_id != 10) && (last_gesture_score >= 0.50f);
+                                uint8_t flags = GESTURE_UART_FLAG_HAND_VALID;
+                                if (gesture_valid) {
+                                    flags |= GESTURE_UART_FLAG_GESTURE_VALID;
+                                }
+                                if (last_gesture_verifier_used) {
+                                    flags |= GESTURE_UART_FLAG_VERIFIER_USED;
+                                }
+                                if ((offset_x >= -50) && (offset_x <= 50) &&
+                                    (offset_y >= -50) && (offset_y <= 50)) {
+                                    flags |= GESTURE_UART_FLAG_HAND_CENTERED;
+                                }
+                                tx.flags = flags;
+                                tx.gesture_id =
+                                    (last_gesture_id >= 0) ? (uint8_t)last_gesture_id : 0xFFu;
+                                tx.gesture_confidence = _percent_from_unit(last_gesture_score);
+                                tx.hand_score = _percent_from_unit(ai_result.hand_score);
+                                tx.center_x = cx;
+                                tx.center_y = cy;
+                                tx.offset_x_permille = offset_x;
+                                tx.offset_y_permille = offset_y;
+                                tx.box_w = (uint16_t)ai_result.box_w;
+                                tx.box_h = (uint16_t)ai_result.box_h;
+                            } else {
+                                tx.gesture_id = 0xFFu;
+                            }
+
+                            esp_err_t tx_err = gesture_uart_send_tracking(&tx);
+                            if (tx_err == ESP_OK) {
+                                uart_tx_count++;
+                                if (!uart_first_tx_logged) {
+                                    ESP_LOGI(TAG,
+                                             "UART TX tracking: flags=0x%02X center=(%u,%u) "
+                                             "offset=(%d,%d)permille target=(%u,%u) "
+                                             "gesture_id=0x%02X conf=%u hand=%u",
+                                             (unsigned)tx.flags, (unsigned)tx.center_x,
+                                             (unsigned)tx.center_y, (int)tx.offset_x_permille,
+                                             (int)tx.offset_y_permille, (unsigned)tx.target_x,
+                                             (unsigned)tx.target_y, (unsigned)tx.gesture_id,
+                                             (unsigned)tx.gesture_confidence,
+                                             (unsigned)tx.hand_score);
+                                    uart_first_tx_logged = true;
+                                }
+                            } else {
+                                uart_tx_errors++;
+                                if (uart_tx_errors <= 4) {
+                                    ESP_LOGW(TAG, "UART TX tracking failed: %s",
+                                             esp_err_to_name(tx_err));
+                                }
+                            }
                         }
 
                         ai_us_total += (uint64_t)(ai_done_us - ai_start_us);
@@ -312,6 +434,19 @@ void app_main(void)
                     _log_loop_rate(frame_count, elapsed_us, acquire_us_total,
                                    render_us_total, ai_us_total, detect_us_total,
                                    classify_us_total, classify_count);
+                    if (uart_ready) {
+                        gesture_uart_link_status_t link_status;
+                        gesture_uart_get_link_status(&link_status);
+                        ESP_LOGI(TAG,
+                                 "UART link: tx=%lu tx_err=%lu rx=%lu crc_err=%lu "
+                                 "format_err=%lu last_ack=%u",
+                                 (unsigned long)uart_tx_count,
+                                 (unsigned long)uart_tx_errors,
+                                 (unsigned long)link_status.rx_frames,
+                                 (unsigned long)link_status.crc_errors,
+                                 (unsigned long)link_status.format_errors,
+                                 (unsigned)link_status.ack_seq);
+                    }
                     frame_count = 0;
                     acquire_us_total = 0;
                     render_us_total = 0;
@@ -330,6 +465,17 @@ void app_main(void)
                     ESP_LOGE(TAG, "Unable to show camera error state");
                 }
                 preview_ready = false;
+            }
+            if (uart_ready) {
+                const uint32_t now_ms = (uint32_t)(esp_timer_get_time() / 1000LL);
+                if ((now_ms - last_heartbeat_ms) >= 500u) {
+                    if (gesture_uart_send_heartbeat(now_ms) == ESP_OK) {
+                        uart_tx_count++;
+                    } else {
+                        uart_tx_errors++;
+                    }
+                    last_heartbeat_ms = now_ms;
+                }
             }
             vTaskDelay(pdMS_TO_TICKS(APP_FRAME_ERROR_DELAY_MS));
         }
