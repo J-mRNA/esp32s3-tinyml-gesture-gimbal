@@ -1,0 +1,23 @@
+## IDF Component Manager Manifest File
+dependencies:
+  ## Required IDF version
+  idf:
+    version: '>=5.1.0'
+  ## Espressif official camera driver (includes OV3660 support)
+  espressif/esp32-camera: "^2.1.5"
+  ## Espressif ESP-DL hand detection + gesture classification (TinyML route).
+  espressif/hand_gesture_recognition: "~0.2.2"
+  # # Put list of dependencies here
+  # # For components maintained by Espressif:
+  # component: "~1.0.0"
+  # # For 3rd party components:
+  # username/component: ">=1.0.0,<2.0.0"
+  # username2/component2:
+  #   version: "~1.0.0"
+  #   # For transient dependencies `public` flag can be set.
+  #   # `public` flag doesn't have an effect dependencies of the `main` component.
+  #   # All dependencies of `main` are public by default.
+  #   public: true
+
+  # espressif/esp_lvgl_port: ^2.7.0
+  # espressif/esp_lcd_touch: ^1.2.1

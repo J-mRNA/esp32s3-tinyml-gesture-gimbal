@@ -1,0 +1,87 @@
+I (613) esp_image: segment 4: paddr=003660c4 vaddr=4037baf8 size=0d040h ( 53312) load
+I (624) esp_image: segment 5: paddr=0037310c vaddr=50000000 size=00020h (    32) load
+I (633) boot: Loaded app from partition at offset 0x10000
+I (633) boot: Disabling RNG early entropy source...
+I (643) octal_psram: vendor id    : 0x0d (AP)
+I (643) octal_psram: dev id       : 0x02 (generation 3)
+I (643) octal_psram: density      : 0x03 (64 Mbit)
+I (645) octal_psram: good-die     : 0x01 (Pass)
+I (650) octal_psram: Latency      : 0x01 (Fixed)
+I (654) octal_psram: VCC          : 0x01 (3V)
+I (658) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (663) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (668) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (672) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (678) octal_psram: DriveStrength: 0x00 (1/1)
+I (682) MSPI Timing: Enter psram timing tuning
+I (687) esp_psram: Found 8MB PSRAM device
+I (690) esp_psram: Speed: 80MHz
+I (693) cpu_start: Multicore app
+I (1109) esp_psram: SPI SRAM memory test OK
+I (1117) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1117) cpu_start: Pro cpu start user code
+I (1117) cpu_start: cpu freq: 240000000 Hz
+I (1119) app_init: Application information:
+I (1123) app_init: Project name:     LVGL
+I (1127) app_init: App version:      1
+I (1130) app_init: Compile time:     Dec 23 2026 19:14:29
+I (1136) app_init: ELF file SHA256:  49dc4156e...
+I (1140) app_init: ESP-IDF:          v5.5.2
+I (1144) efuse_init: Min chip rev:     v0.0
+I (1148) efuse_init: Max chip rev:     v0.99 
+I (1152) efuse_init: Chip rev:         v0.2
+I (1156) heap_init: Initializing. RAM available for dynamic allocation:
+I (1162) heap_init: At 3FCB2558 len 000371B8 (220 KiB): RAM
+I (1167) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1173) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1178) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (1183) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+I (1190) spi_flash: detected chip: boya
+I (1193) spi_flash: flash io: qio
+I (1197) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1203) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1210) main_task: Started on CPU0
+I (1220) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1220) main_task: Calling app_main()
+I (1230) ili9488: Configuring for RGB color order
+I (1230) ili9488: new ili9488 panel @0x3fceadbc
+I (1230) ili9488: Setting GPIO:19 to 0
+I (1250) ili9488: Setting GPIO:19 to 1
+I (1260) ili9488: Initializing ILI9488
+I (1460) ili9488: Initialization complete
+I (1560) lcd_driver: LCD initialization complete
+I (1590) app: After display init / before camera: internal free=233531 B, largest=139264 B; PSRAM free=8386308 B
+I (1590) s3 ll_cam: DMA Channel=1
+I (1600) cam_hal: cam init ok
+I (1600) sccb-ng: pin_sda 4 pin_scl 5
+I (1600) sccb-ng: sccb_i2c_port=1
+I (1620) ov3640: Mismatch PID=0x3660
+I (1620) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (1620) camera: Detected OV3660 camera
+I (1620) camera: Detected camera at address=0x3c
+I (1920) cam_hal: PSRAM DMA mode disabled
+I (1920) s3 ll_cam: node_size: 3840, nodes_per_line: 1, lines_per_node: 6
+I (1920) s3 ll_cam: dma_half_buffer_min:  3840, dma_half_buffer: 15360, lines_per_half_buffer: 24, dma_buffer_size: 30720
+I (1920) cam_hal: buffer_size: 30720, half_buffer_size: 15360, node_buffer_size: 3840, node_cnt: 8, total_cnt: 10
+I (1930) cam_hal: Allocating 153600 Byte frame buffer in PSRAM
+I (1940) cam_hal: cam config ok
+I (1960) ov3660: Calculated VCO: 160000000 Hz, PLLCLK: 80000000 Hz, SYSCLK: 20000000 Hz, PCLK: 10000000 Hz
+I (1970) camera_service: Camera PID=0x3660, QVGA RGB565, XCLK=20000000 Hz, PSRAM frame buffer
+I (1990) app: After camera init / before gesture_service: internal free=197359 B, largest=110592 B; PSRAM free=8231516 B
+I (1990) gesture_service: ESP-DL gesture service created (models load lazily on first inference)
+I (2000) app: After gesture_service init: internal free=197299 B, largest=110592 B; PSRAM free=8231516 B
+I (2110) gesture_service: Self-test image: 512x683 RGB565LE, decode=100 ms
+W (2310) dl::Model: minimize() will delete unused inference variables, breaking model testing/debugging.
+I (2490) gesture_service: Self-test hand detect: count=1, total=387 ms
+I (2490) gesture_service: Self-test best hand: score=0.818 box=[113,292,177,417]
+W (2500) hand_gesture_cls: Model not loaded, loading now...
+W (2650) dl::Model: minimize() will delete unused inference variables, breaking model testing/debugging.
+I (2750) gesture_service: Self-test gesture: one, score=1.0000, classify=252 ms
+I (2750) app: On-device official gesture.jpg self-test: ESP_OK
+I (2750) app: After self-test (decoded JPEG freed): internal free=153199 B, largest=31744 B; PSRAM free=6442440 B
+I (2770) app: First camera frame received: 320x240 RGB565
+I (2940) app: First AI inference: hand=0, detect=170 ms, classify=0 ms, total=170 ms
+I (2940) app: After first AI inference: internal free=153287 B, largest=31744 B; PSRAM free=6442440 B
+I (6350) app: Gesture loop: 10 frames in 5127 ms (1.9 fps, wait 122 ms, detect 170 ms, classify 0 ms/0 frames, AI total 170 ms, render 64 ms)
+I (11390) app: Gesture loop: 14 frames in 5041 ms (2.7 fps, wait 131 ms, detect 170 ms, classify 0 ms/0 frames, AI total 170 ms, render 57 ms)
+I (16440) app: Gesture loop: 14 frames in 5041 ms (2.7 fps, wait 131 ms, detect 170 ms, classify 0 ms/0 frames, AI total 170 ms, render 58 ms)

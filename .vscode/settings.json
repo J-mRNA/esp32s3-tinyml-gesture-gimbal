@@ -1,0 +1,25 @@
+{
+  "C_Cpp.intelliSenseEngine": "default",
+  "idf.openOcdConfigs": [
+    "board/esp32s3-builtin.cfg"
+  ],
+  "idf.portWin": "COM8",
+  "idf.currentSetup": "D:\\esp\\v5.5.2\\esp-idf",
+  "idf.enableCCache": false,
+  "idf.buildPath": "D:\\esp_build\\LVGL",
+  "idf.customExtraVars": {
+    "IDF_TARGET": "esp32s3",
+    "IDF_PATH": "D:\\esp\\v5.5.2\\esp-idf",
+    "IDF_TOOLS_PATH": "D:\\Espressif",
+    "IDF_PYTHON_ENV_PATH": "D:\\Espressif\\python_env\\idf5.5_py3.11_env",
+    "PYTHONUTF8": "1"
+  },
+  "clangd.path": "D:\\Espressif\\tools\\esp-clang\\esp-19.1.2_20250312\\esp-clang\\bin\\clangd.exe",
+  "clangd.arguments": [
+    "--background-index",
+    "--query-driver=**",
+    "--compile-commands-dir=D:/esp_build/LVGL"
+  ],
+  "idf.flashType": "UART",
+  "idf.port": "COM3"
+}
